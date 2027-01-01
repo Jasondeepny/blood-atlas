@@ -1158,7 +1158,7 @@ window.BLOOD_PROJECTS = [
     "category": "desktop",
     "zhTitle": "Fullbleed",
     "zhDesc": "以 Blood 为主开发的 macOS 与 Linux Markdown 编辑器与阅读器。",
-    "enDesc": "",
+    "enDesc": "Native macOS and Linux Markdown editor and reader built primarily in Blood.",
     "badge": "",
     "highlight": "Markdown 编辑器",
     "topics": []

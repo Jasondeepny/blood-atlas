@@ -19,6 +19,12 @@
         if (t === 'apple' || t === 'wechat' || t === 'obsidian') {
           document.documentElement.setAttribute('data-theme', t);
         }
+        var p = new URLSearchParams(location.search).get('lang');
+        var l = (p === 'en' || p === 'zh') ? p : localStorage.getItem('blood_atlas_lang_v1');
+        if (l === 'en' || l === 'zh') {
+          document.documentElement.setAttribute('data-lang', l);
+          document.documentElement.lang = l === 'en' ? 'en' : 'zh-CN';
+        }
       } catch (e) {}
     })();
   </script>
@@ -45,9 +51,9 @@
       </a>
 
       <div class="island-links">
-        <a href="#showcase">精选</a>
-        <a href="#pulse">生态</a>
-        <a href="#directory">图鉴</a>
+        <a href="#showcase" data-i18n="navFeatured">精选</a>
+        <a href="#pulse" data-i18n="navPulse">生态</a>
+        <a href="#directory" data-i18n="navDirectory">图鉴</a>
       </div>
 
       <button type="button" class="cmd-trigger" id="cmd-trigger" aria-label="打开快捷指令搜索">
@@ -55,11 +61,13 @@
           <circle cx="11" cy="11" r="8"></circle>
           <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
         </svg>
-        <span class="cmd-placeholder">快速检索…</span>
+        <span class="cmd-placeholder" data-i18n="cmdPlaceholder">快速检索…</span>
         <kbd class="cmd-kbd">⌘K</kbd>
       </button>
 
       <div class="island-actions">
+        <button type="button" class="lang-btn mono-num" id="lang-toggle" title="切换中英文 / Switch Language" aria-label="切换语言">EN</button>
+
         <div class="theme-switcher" role="group" aria-label="切换主题风格">
           <span class="theme-thumb" aria-hidden="true"></span>
           <button type="button" class="theme-dot-btn" data-set-theme="apple" title="极简白底" aria-label="极简白底">
@@ -97,11 +105,11 @@
         </a>
       </div>
 
-      <h1 class="hero-title reveal">
+      <h1 class="hero-title reveal" id="hero-title">
         用 <em>Blood</em> 写出的开源杰作
       </h1>
 
-      <p class="hero-lead reveal">
+      <p class="hero-lead reveal" id="hero-lead">
         自 2026 年底开源以来，公开仓库已突破 <strong id="hero-total-repos">6,000+</strong>。
         从 34 KB WASM 版 DOOM 到无 Chromium 浏览器、1.2 MB 远程桌面与 11 MB Grafana——
         收录 <strong id="hero-project-count">175 个已核验的真实仓库</strong>，每日 20:00 自动更新。
@@ -111,22 +119,22 @@
       <div class="kpi-ribbon glass-pane reveal" aria-label="生态核心指标">
         <div class="kpi-cell">
           <span class="kpi-num mono-num" id="stat-count">175</span>
-          <span class="kpi-txt">已核验项目</span>
+          <span class="kpi-txt" data-i18n="kpiCurated">已核验项目</span>
         </div>
         <span class="kpi-div" aria-hidden="true"></span>
         <div class="kpi-cell">
           <span class="kpi-num mono-num" id="stat-stars">—</span>
-          <span class="kpi-txt">精选累计 Stars</span>
+          <span class="kpi-txt" data-i18n="kpiStars">精选累计 Stars</span>
         </div>
         <span class="kpi-div" aria-hidden="true"></span>
         <div class="kpi-cell">
           <span class="kpi-num mono-num" id="stat-core">—</span>
-          <span class="kpi-txt">核心语言 Stars</span>
+          <span class="kpi-txt" data-i18n="kpiCore">核心语言 Stars</span>
         </div>
         <span class="kpi-div" aria-hidden="true"></span>
         <div class="kpi-cell">
           <span class="kpi-num mono-num" id="stat-active">—</span>
-          <span class="kpi-txt">近 7 天活跃</span>
+          <span class="kpi-txt" data-i18n="kpiActive">近 7 天活跃</span>
         </div>
         <span class="kpi-div hide-sm" aria-hidden="true"></span>
         <a href="#directory" class="kpi-cta">
@@ -146,7 +154,7 @@
       <div class="section-bar reveal">
         <div>
           <span class="eyebrow-micro">FEATURED · 01—05</span>
-          <h2 id="showcase-heading" class="section-title">精选代表作</h2>
+          <h2 id="showcase-heading" class="section-title" data-i18n="featuredTitle">精选代表作</h2>
         </div>
         <div class="rail-controls">
           <span class="section-hint hide-sm" id="spotlight-sub">5 款最具代表性的 Blood 开源作品，左右滑动浏览</span>
@@ -167,14 +175,14 @@
       <div class="glass-pane pulse-panel reveal">
         <div class="pulse-intro">
           <span class="eyebrow-micro">ECOSYSTEM PULSE</span>
-          <h2 id="pulse-heading" class="section-title">赛道星标分布</h2>
-          <p class="pulse-desc">
+          <h2 id="pulse-heading" class="section-title" data-i18n="pulseTitle">赛道星标分布</h2>
+          <p class="pulse-desc" data-i18n="pulseDesc">
             点击右侧任意赛道，直接筛选下方对应项目。数据每日 20:00 自动同步 GitHub 最新 Star 与新项目。
           </p>
           <div class="legend-row">
-            <span class="legend-item"><i class="act-dot hot"></i>近 7 天活跃</span>
-            <span class="legend-item"><i class="act-dot warm"></i>近期更新</span>
-            <span class="legend-item"><i class="act-dot cool"></i>稳定留档</span>
+            <span class="legend-item"><i class="act-dot hot"></i><span data-i18n="legendHot">近 7 天活跃</span></span>
+            <span class="legend-item"><i class="act-dot warm"></i><span data-i18n="legendWarm">近期更新</span></span>
+            <span class="legend-item"><i class="act-dot cool"></i><span data-i18n="legendCool">稳定留档</span></span>
           </div>
         </div>
         <div class="pulse-bars" id="pulse-bars" aria-label="各分类星标分布"></div>
@@ -186,7 +194,7 @@
       <div class="section-bar reveal">
         <div>
           <span class="eyebrow-micro" id="dir-eyebrow">FULL ARCHIVE · 175 REPOS</span>
-          <h2 id="dir-heading" class="section-title">全域应用图鉴</h2>
+          <h2 id="dir-heading" class="section-title" data-i18n="dirTitle">全域应用图鉴</h2>
         </div>
         <span class="results-pill mono-num" id="results-summary">显示 175 / 175</span>
       </div>
@@ -212,9 +220,9 @@
           <div class="control-right">
             <div class="select-shell">
               <select id="sort-select" class="sort-select" aria-label="排序方式">
-                <option value="stars">推荐（官方优先 + Star）</option>
-                <option value="pushed">最近活跃</option>
-                <option value="name">名称 A–Z</option>
+                <option value="stars" data-i18n="sortStars">推荐（官方优先 + Star）</option>
+                <option value="pushed" data-i18n="sortPushed">最近活跃</option>
+                <option value="name" data-i18n="sortName">名称 A–Z</option>
               </select>
               <svg class="select-chevron" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <polyline points="6 9 12 15 18 9"></polyline>
@@ -242,8 +250,8 @@
               </button>
             </div>
 
-            <button type="button" id="dock-fav-chip" class="active-chip" hidden>仅看收藏 ×</button>
-            <button type="button" id="reset-filters" class="reset-chip" hidden>重置</button>
+            <button type="button" id="dock-fav-chip" class="active-chip" data-i18n="onlyFavChip" hidden>仅看收藏 ×</button>
+            <button type="button" id="reset-filters" class="reset-chip" data-i18n="resetBtn" hidden>重置</button>
           </div>
         </div>
 
@@ -257,7 +265,7 @@
       <div class="glass-pane empty-panel" id="empty-state" hidden>
         <p class="empty-title" id="empty-title">当前筛选下没有匹配项目</p>
         <p class="empty-desc" id="empty-desc">换个关键词，或者回到「全部精选」继续逛。</p>
-        <button type="button" class="btn-glass-ghost" id="empty-reset">重置全部筛选</button>
+        <button type="button" class="btn-glass-ghost" id="empty-reset" data-i18n="resetAllBtn">重置全部筛选</button>
       </div>
     </section>
 
@@ -266,7 +274,7 @@
       <div class="footer-left">
         <span class="brand-drop small" aria-hidden="true"></span>
         <span class="footer-brand">Blood <em>Atlas</em></span>
-        <span class="footer-note">Blood 目前处于 early pre-alpha，请勿将未审计加密/TLS 用于生产环境。</span>
+        <span class="footer-note" data-i18n="footerNote">Blood 目前处于 early pre-alpha，请勿将未审计加密/TLS 用于生产环境。</span>
       </div>
       <div class="footer-links">
         <a href="https://blood-lang.org/" target="_blank" rel="noopener noreferrer">blood-lang.org</a>
@@ -329,7 +337,7 @@
           <span class="d-val mono-num" id="drawer-license">—</span>
         </div>
         <div class="d-stat">
-          <span class="d-lbl">最近提交</span>
+          <span class="d-lbl" data-i18n="drawerUpdated">最近提交</span>
           <span class="d-val mono-num" id="drawer-pushed">—</span>
         </div>
       </div>
@@ -337,16 +345,16 @@
       <div class="drawer-topics" id="drawer-topics"></div>
 
       <div class="clone-box">
-        <span class="clone-lbl">快速克隆</span>
+        <span class="clone-lbl" data-i18n="drawerCloneLbl">快速克隆</span>
         <div class="clone-row">
           <code id="drawer-clone" class="clone-cmd mono-num"></code>
-          <button type="button" class="copy-btn" id="copy-clone">复制</button>
+          <button type="button" class="copy-btn" id="copy-clone" data-i18n="copyBtn">复制</button>
         </div>
       </div>
 
       <div class="drawer-actions">
         <a id="drawer-github" class="btn-glass-primary full" href="#" target="_blank" rel="noopener noreferrer">
-          <span>前往 GitHub 仓库</span>
+          <span data-i18n="drawerGithub">前往 GitHub 仓库</span>
           <span class="cta-circle" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
               <line x1="7" y1="17" x2="17" y2="7"></line>
@@ -355,7 +363,7 @@
           </span>
         </a>
         <div class="drawer-sub-actions">
-          <a id="drawer-homepage" class="btn-glass-ghost" href="#" target="_blank" rel="noopener noreferrer" hidden>项目主页 ↗</a>
+          <a id="drawer-homepage" class="btn-glass-ghost" href="#" target="_blank" rel="noopener noreferrer" data-i18n="drawerHomepage" hidden>项目主页 ↗</a>
           <button type="button" class="btn-glass-ghost" id="drawer-fav-btn">加入收藏</button>
         </div>
       </div>

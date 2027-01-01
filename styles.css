@@ -327,6 +327,33 @@ body {
   gap: 6px;
 }
 
+.lang-btn {
+  height: 32px;
+  min-width: 34px;
+  padding: 0 9px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface-tint);
+  color: var(--ink-2);
+  font-size: 0.71rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  display: inline-grid;
+  place-items: center;
+  transition: border-color 0.2s var(--ease-snap), color 0.2s var(--ease-snap), background-color 0.2s var(--ease-snap), transform 0.2s var(--ease-snap);
+}
+
+.lang-btn:hover {
+  color: var(--ink);
+  border-color: var(--line-strong);
+  background: var(--glass-solid);
+}
+
+.lang-btn:active {
+  transform: scale(0.93);
+}
+
 /* Pure Sliding Dot Theme Switcher (zero load jump) */
 .theme-switcher {
   position: relative;
