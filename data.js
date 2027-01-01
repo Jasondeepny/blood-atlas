@@ -4402,53 +4402,5 @@ window.BLOOD_PROJECTS = [
       "cuda",
       "gpt"
     ]
-  },
-  {
-    "id": "faisalhacks--blood-infer",
-    "fullName": "faisalhacks/blood-infer",
-    "name": "blood-infer",
-    "owner": "faisalhacks",
-    "avatar": "https://avatars.githubusercontent.com/u/141169331?v=4",
-    "stars": 0,
-    "forks": 0,
-    "url": "https://github.com/faisalhacks/blood-infer",
-    "homepage": "",
-    "license": "MIT",
-    "pushedAt": "2026-12-31",
-    "createdAt": "2026-12-31",
-    "category": "ai",
-    "zhTitle": "blood-infer",
-    "zhDesc": "纯 Blood CPU 大模型推理核心，含 Q8_0/Q4_0 SIMD 算子。",
-    "enDesc": "Pure-Blood CPU LLM inference core: Q8_0/Q4_0 std.simd kernels, RMSNorm, RoPE, SwiGLU, attention and greedy decoding",
-    "badge": "",
-    "highlight": "SIMD 推理",
-    "topics": [
-      "blood-lang",
-      "llm-inference",
-      "quantization",
-      "simd",
-      "systems-programming"
-    ]
-  },
-  {
-    "id": "tattooinmtl--blood.ide",
-    "fullName": "tattooinmtl/blood.ide",
-    "name": "blood.ide",
-    "owner": "tattooinmtl",
-    "avatar": "https://avatars.githubusercontent.com/u/94817530?v=4",
-    "stars": 0,
-    "forks": 0,
-    "url": "https://github.com/tattooinmtl/blood.ide",
-    "homepage": "",
-    "license": "—",
-    "pushedAt": "2026-12-29",
-    "createdAt": "2026-12-28",
-    "category": "devtools",
-    "zhTitle": "blood.ide",
-    "zhDesc": "用 Blood 编写的终端 IDE 与 AI 编码代理环境。",
-    "enDesc": "Blood.ide — AI coding IDE and MiniMax coding harness written in Blood",
-    "badge": "",
-    "highlight": "终端 AI IDE",
-    "topics": []
   }
 ];

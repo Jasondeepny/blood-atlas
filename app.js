@@ -177,6 +177,7 @@
   const elSortSelect = document.getElementById('sort-select');
   const elCatalog = document.getElementById('catalog');
   const elResultsSummary = document.getElementById('results-summary');
+  const elDockFavChip = document.getElementById('dock-fav-chip');
   const elResetBtn = document.getElementById('reset-filters');
   const elEmpty = document.getElementById('empty-state');
   const elEmptyReset = document.getElementById('empty-reset');
@@ -349,6 +350,7 @@
     elFavToggle.setAttribute('aria-pressed', String(state.onlyFavs));
 
     const hasFilter = state.category !== 'all' || state.query.trim() !== '' || state.onlyFavs;
+    if (elDockFavChip) elDockFavChip.hidden = !state.onlyFavs;
     elResetBtn.hidden = !hasFilter;
     elResultsSummary.textContent = state.onlyFavs
       ? `收藏 · ${list.length} 项`
@@ -375,7 +377,7 @@
       const saved = state.favorites.has(p.id);
       return `
         <article class="card-shell">
-          <div class="card-core">
+          <div class="card-core" data-open-id="${esc(p.id)}">
             <div class="card-head">
               <div class="card-owner">
                 <img class="card-avatar" src="${esc(p.avatar)}&s=64" alt="${esc(p.owner)}" loading="lazy" />
@@ -392,7 +394,7 @@
                 aria-pressed="${saved}"
               >${bookmarkSvg()}</button>
             </div>
-            <div class="card-body" data-open-id="${esc(p.id)}">
+            <div class="card-body">
               <p class="card-desc">${esc(p.zhDesc)}</p>
               <div class="card-tags">${badgeHtml(p)}</div>
             </div>
@@ -409,9 +411,12 @@
     }).join('');
   }
 
+  let lastFocusedEl = null;
+
   function openDrawer(id) {
     const p = PROJECTS.find((item) => item.id === id);
     if (!p) return;
+    lastFocusedEl = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     state.activeProject = p;
 
     elDrawerBadges.innerHTML = badgeHtml(p);
@@ -420,7 +425,13 @@
     elDrawerRepo.textContent = p.fullName;
     elDrawerTitle.textContent = p.zhTitle;
     elDrawerZh.textContent = p.zhDesc;
-    elDrawerEn.textContent = p.enDesc || '暂无英文简介。';
+    if (p.enDesc && p.enDesc.trim()) {
+      elDrawerEn.textContent = p.enDesc.trim();
+      elDrawerEn.hidden = false;
+    } else {
+      elDrawerEn.textContent = '';
+      elDrawerEn.hidden = true;
+    }
     elDrawerStars.textContent = fmtNum(p.stars);
     elDrawerForks.textContent = fmtNum(p.forks);
     elDrawerLicense.textContent = p.license || '—';
@@ -476,6 +487,10 @@
       islandNavWrap.classList.toggle('is-hidden', navHiddenBeforeDrawer);
     }
     if (typeof syncNavVisibility === 'function') syncNavVisibility();
+    if (lastFocusedEl && lastFocusedEl.isConnected) {
+      lastFocusedEl.focus({ preventScroll: true });
+    }
+    lastFocusedEl = null;
   }
 
   function toggleFavorite(id) {
@@ -584,8 +599,16 @@
   elFavToggle.addEventListener('click', () => {
     state.onlyFavs = !state.onlyFavs;
     renderCatalog();
+    suppressNavHideUntil = Date.now() + 700;
     document.getElementById('directory').scrollIntoView({ behavior: 'smooth' });
   });
+
+  if (elDockFavChip) {
+    elDockFavChip.addEventListener('click', () => {
+      state.onlyFavs = false;
+      renderCatalog();
+    });
+  }
 
   elResetBtn.addEventListener('click', resetAll);
   elEmptyReset.addEventListener('click', resetAll);
@@ -629,6 +652,7 @@
   const islandNavWrap = document.querySelector('.island-nav-wrap');
   const directorySection = document.getElementById('directory');
   let navHiddenBeforeDrawer = false;
+  let suppressNavHideUntil = 0;
   let syncNavVisibility = null;
   if (islandNavWrap && directorySection) {
     let ticking = false;
@@ -642,7 +666,7 @@
       const curY = window.scrollY;
       const delta = curY - anchorY;
       const dirTop = directorySection.getBoundingClientRect().top;
-      if (dirTop > 96 || islandNavWrap.contains(document.activeElement)) {
+      if (dirTop > 96 || islandNavWrap.contains(document.activeElement) || Date.now() < suppressNavHideUntil) {
         islandNavWrap.classList.remove('is-hidden');
         anchorY = curY;
       } else if (delta > 12) {

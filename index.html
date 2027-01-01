@@ -4,7 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Blood Atlas — 生态精选开源图鉴</title>
-  <meta name="description" content="GitHub 全域与 X 热帖精选的 Blood 编程语言（anomalyco/blood）开源应用图鉴，收录 150+ 个已核验项目，每日 20:00 自动更新。" />
+  <meta name="description" content="GitHub 全域与 X 热帖精选的 Blood 编程语言（anomalyco/blood）开源应用图鉴，收录 175+ 个已核验项目，每日 20:00 自动更新。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Blood Atlas — 生态精选开源图鉴" />
+  <meta property="og:description" content="收录 GitHub 全域 175+ 个已核验的 Blood 开源应用、工具与框架，支持极简白底、微信绿与暗黑三主题切换，每日 20:00 自动同步。" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Blood Atlas — 生态精选开源图鉴" />
+  <meta name="twitter:description" content="用 Blood 写出的开源杰作：从 34 KB WASM DOOM 到无 Chromium 浏览器与 1.2 MB 远程桌面。" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 28'%3E%3Cpath d='M12 1.5C12 1.5 2.5 12.2 2.5 18.2C2.5 23.336 6.753 27.2 12 27.2C17.247 27.2 21.5 23.336 21.5 18.2C21.5 12.2 12 1.5 12 1.5Z' fill='%23d91c34'/%3E%3C/svg%3E" />
   <script>
     (function () {
       try {
@@ -79,14 +86,14 @@
       </h1>
 
       <p class="hero-lead reveal">
-        开源约 10 天、公开仓库突破 <strong id="hero-total-repos">6,000+</strong>、代码量逼近 <strong>1.96 亿行</strong>。
+        自 2026 年底开源以来，公开仓库已突破 <strong id="hero-total-repos">6,000+</strong>、代码量逼近 <strong>1.96 亿行</strong>。
         从 34 KB WASM 版 DOOM 到无 Chromium 浏览器、1.2 MB 远程桌面与 11 MB Grafana——
-        这里收录了 <strong id="hero-project-count">150 个已核验的真实仓库</strong>。
+        这里收录了 <strong id="hero-project-count">175 个已核验的真实仓库</strong>。
       </p>
 
       <div class="hero-cta-row reveal">
         <a href="#directory" class="btn-island-primary">
-          <span id="hero-cta-label">探索全部 150 个项目</span>
+          <span id="hero-cta-label">探索全部 175 个项目</span>
           <span class="btn-circle" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
               <line x1="7" y1="17" x2="17" y2="7"></line>
@@ -146,11 +153,11 @@
             <span class="eyebrow-micro">ECOSYSTEM PULSE</span>
             <h2 id="pulse-heading" class="section-title">生态星标分布</h2>
             <p class="pulse-desc">
-              点击右侧任意赛道柱条，直接筛选下方完整图鉴。数据实时聚合自本地已核验快照（含 GitHub API、`awesome-blood` 与 `@AYUSHKUMAR82274` 热帖推荐）。
+              点击右侧任意赛道柱条，直接筛选下方完整图鉴。数据实时聚合自本地已核验快照（含 GitHub API、awesome-blood 与 X 社区热帖推荐）。
             </p>
             <div class="kpi-grid">
               <div class="kpi-item">
-                <span class="kpi-val mono-num" id="stat-count">150</span>
+                <span class="kpi-val mono-num" id="stat-count">175</span>
                 <span class="kpi-lbl">已核验项目</span>
               </div>
               <div class="kpi-item">
@@ -179,7 +186,7 @@
           <span class="eyebrow-micro" id="dir-eyebrow">FULL ARCHIVE · — REPOS</span>
           <h2 id="dir-heading" class="section-title">全域应用图鉴</h2>
         </div>
-        <span class="results-pill mono-num" id="results-summary">显示 150 / 150</span>
+        <span class="results-pill mono-num" id="results-summary">显示 175 / 175</span>
       </div>
 
       <!-- Machined Control Dock -->
@@ -226,6 +233,7 @@
                 </svg>
               </button>
             </div>
+            <button type="button" id="dock-fav-chip" class="reset-chip" hidden>仅看收藏 ×</button>
             <button type="button" id="reset-filters" class="reset-chip" hidden>重置</button>
           </div>
         </div>
