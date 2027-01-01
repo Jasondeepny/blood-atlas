@@ -1143,6 +1143,27 @@ window.BLOOD_PROJECTS = [
     ]
   },
   {
+    "id": "afomera--fullbleed",
+    "fullName": "afomera/fullbleed",
+    "name": "fullbleed",
+    "owner": "afomera",
+    "avatar": "https://avatars.githubusercontent.com/u/1741179?v=4",
+    "stars": 129,
+    "forks": 12,
+    "url": "https://github.com/afomera/fullbleed",
+    "homepage": "",
+    "license": "MIT",
+    "pushedAt": "2026-12-30",
+    "createdAt": "2026-12-24",
+    "category": "desktop",
+    "zhTitle": "Fullbleed",
+    "zhDesc": "以 Blood 为主开发的 macOS 与 Linux Markdown 编辑器与阅读器。",
+    "enDesc": "",
+    "badge": "",
+    "highlight": "Markdown 编辑器",
+    "topics": []
+  },
+  {
     "id": "blooplabs-ai--rea-bloodshot",
     "fullName": "blooplabs-ai/rea-bloodshot",
     "name": "rea-bloodshot",
@@ -2796,6 +2817,33 @@ window.BLOOD_PROJECTS = [
     ]
   },
   {
+    "id": "ferdiunal--vein",
+    "fullName": "ferdiunal/vein",
+    "name": "vein",
+    "owner": "ferdiunal",
+    "avatar": "https://avatars.githubusercontent.com/u/5059851?v=4",
+    "stars": 40,
+    "forks": 1,
+    "url": "https://github.com/ferdiunal/vein",
+    "homepage": "",
+    "license": "Apache-2.0",
+    "pushedAt": "2027-01-01",
+    "createdAt": "2026-12-24",
+    "category": "browser",
+    "zhTitle": "Vein Browser",
+    "zhDesc": "用 Blood 编写的无头浏览器与爬虫，提供命令行与 AI 助手接口。",
+    "enDesc": "written in Blood, flows like a vein",
+    "badge": "",
+    "highlight": "无头浏览器",
+    "topics": [
+      "blood",
+      "crawler",
+      "firecrawl",
+      "lightpanda",
+      "scraper"
+    ]
+  },
+  {
     "id": "grisetio--blood-nix",
     "fullName": "grisetio/blood-nix",
     "name": "blood-nix",
@@ -3157,6 +3205,31 @@ window.BLOOD_PROJECTS = [
     "badge": "",
     "highlight": "glTF 工具",
     "topics": []
+  },
+  {
+    "id": "tuancookiez-hub--blood-bar",
+    "fullName": "tuancookiez-hub/blood-bar",
+    "name": "blood-bar",
+    "owner": "tuancookiez-hub",
+    "avatar": "https://avatars.githubusercontent.com/u/273476039?v=4",
+    "stars": 32,
+    "forks": 3,
+    "url": "https://github.com/tuancookiez-hub/blood-bar",
+    "homepage": "",
+    "license": "GPL-3.0",
+    "pushedAt": "2027-01-01",
+    "createdAt": "2026-12-25",
+    "category": "desktop",
+    "zhTitle": "Blood Bar (Win11)",
+    "zhDesc": "使用 Blood 与 HLSL 构建的 Windows 11 液态视觉任务栏替代品。",
+    "enDesc": "A taskbar for Windows 11 made of liquid blood, written in Blood.",
+    "badge": "",
+    "highlight": "Win11 任务栏",
+    "topics": [
+      "blood",
+      "taskbar",
+      "windows-11"
+    ]
   },
   {
     "id": "adetxt--bloodmark",
@@ -3767,6 +3840,27 @@ window.BLOOD_PROJECTS = [
     ]
   },
   {
+    "id": "peterpme--blood-messages",
+    "fullName": "peterpme/blood-messages",
+    "name": "blood-messages",
+    "owner": "peterpme",
+    "avatar": "https://avatars.githubusercontent.com/u/1211905?v=4",
+    "stars": 7,
+    "forks": 0,
+    "url": "https://github.com/peterpme/blood-messages",
+    "homepage": "",
+    "license": "—",
+    "pushedAt": "2026-12-24",
+    "createdAt": "2026-12-24",
+    "category": "desktop",
+    "zhTitle": "Blood Messages",
+    "zhDesc": "使用 Blood 重建 macOS 信息（Messages）应用界面的实验项目。",
+    "enDesc": "The iMessage app rebuilt in Blood Lang",
+    "badge": "",
+    "highlight": "Messages 复刻",
+    "topics": []
+  },
+  {
     "id": "dreamwaredevelopment--bleedingfrog",
     "fullName": "DreamwareDevelopment/BleedingFrog",
     "name": "BleedingFrog",
@@ -3921,5 +4015,26 @@ window.BLOOD_PROJECTS = [
       "simd",
       "systems-programming"
     ]
+  },
+  {
+    "id": "tattooinmtl--blood.ide",
+    "fullName": "tattooinmtl/blood.ide",
+    "name": "blood.ide",
+    "owner": "tattooinmtl",
+    "avatar": "https://avatars.githubusercontent.com/u/94817530?v=4",
+    "stars": 0,
+    "forks": 0,
+    "url": "https://github.com/tattooinmtl/blood.ide",
+    "homepage": "",
+    "license": "—",
+    "pushedAt": "2026-12-29",
+    "createdAt": "2026-12-28",
+    "category": "devtools",
+    "zhTitle": "blood.ide",
+    "zhDesc": "用 Blood 编写的终端 IDE 与 AI 编码代理环境。",
+    "enDesc": "Blood.ide — AI coding IDE and MiniMax coding harness written in Blood",
+    "badge": "",
+    "highlight": "终端 AI IDE",
+    "topics": []
   }
 ];
