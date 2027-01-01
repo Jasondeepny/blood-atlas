@@ -2,7 +2,7 @@
   const META = window.BLOOD_META;
   const PROJECTS = window.BLOOD_PROJECTS;
   const FAV_KEY = 'blood_atlas_favorites_v1';
-  const THEME_KEY = 'blood_atlas_theme_v1';
+  const THEME_KEY = 'blood_atlas_theme_v2';
   const LANG_KEY = 'blood_atlas_lang_v1';
 
   const I18N = {
@@ -191,10 +191,10 @@
   let currentLang = detectInitialLang();
   const T = () => I18N[currentLang];
 
-  // Theme switcher works even if data.js fails
+  // Theme switcher works even if data.js fails (default: obsidian)
   const themeBtns = document.querySelectorAll('[data-set-theme]');
   function applyTheme(theme) {
-    const valid = ['apple', 'wechat', 'obsidian'].includes(theme) ? theme : 'apple';
+    const valid = ['apple', 'wechat', 'obsidian'].includes(theme) ? theme : 'obsidian';
     document.documentElement.setAttribute('data-theme', valid);
     themeBtns.forEach((btn) => {
       const active = btn.dataset.setTheme === valid;
@@ -208,9 +208,12 @@
     }
   }
   themeBtns.forEach((btn) => {
-    btn.addEventListener('click', () => applyTheme(btn.dataset.setTheme));
+    btn.addEventListener('click', () => {
+      applyTheme(btn.dataset.setTheme);
+      btn.blur();
+    });
   });
-  applyTheme(document.documentElement.getAttribute('data-theme') || 'apple');
+  applyTheme(document.documentElement.getAttribute('data-theme') || 'obsidian');
 
   // Guard against missing/corrupt data.js
   if (!META || !Array.isArray(META.categories) || !Array.isArray(PROJECTS)) {
@@ -895,30 +898,20 @@
     }, { passive: true });
   }
 
-  // Direction-aware auto-hide floating island
+  // Auto-hide floating island once scrolled into/below #directory (never overlaps sticky .control-dock)
   let syncNavVisibility = null;
   if (islandWrap && directorySection) {
     let ticking = false;
-    let anchorY = window.scrollY;
     syncNavVisibility = () => {
       if (state.activeProject || !elCmdDialog.hidden) {
         islandWrap.classList.add('is-hidden');
         ticking = false;
         return;
       }
-      const curY = window.scrollY;
-      const delta = curY - anchorY;
       const dirTop = directorySection.getBoundingClientRect().top;
-      if (dirTop > 96 || islandWrap.contains(document.activeElement) || Date.now() < suppressNavHideUntil) {
-        islandWrap.classList.remove('is-hidden');
-        anchorY = curY;
-      } else if (delta > 12) {
-        islandWrap.classList.add('is-hidden');
-        anchorY = curY;
-      } else if (delta < -24) {
-        islandWrap.classList.remove('is-hidden');
-        anchorY = curY;
-      }
+      const kbFocused = document.activeElement && islandWrap.contains(document.activeElement) && document.activeElement.matches(':focus-visible');
+      const shouldHide = dirTop <= 96 && !kbFocused && Date.now() >= suppressNavHideUntil;
+      islandWrap.classList.toggle('is-hidden', shouldHide);
       ticking = false;
     };
     const onScroll = () => {
@@ -929,7 +922,11 @@
     };
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll, { passive: true });
-    islandWrap.addEventListener('focusin', () => islandWrap.classList.remove('is-hidden'));
+    islandWrap.addEventListener('focusin', () => {
+      if (document.activeElement && document.activeElement.matches(':focus-visible')) {
+        islandWrap.classList.remove('is-hidden');
+      }
+    });
     syncNavVisibility();
   }
 
@@ -952,7 +949,10 @@
 
   // Event bindings
   if (elLangToggle) {
-    elLangToggle.addEventListener('click', () => setLanguage(currentLang === 'en' ? 'zh' : 'en'));
+    elLangToggle.addEventListener('click', () => {
+      setLanguage(currentLang === 'en' ? 'zh' : 'en');
+      elLangToggle.blur();
+    });
   }
 
   if (elRailPrev && elRailNext) {

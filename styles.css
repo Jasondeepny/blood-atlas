@@ -401,6 +401,8 @@ html[data-theme='obsidian'] .theme-thumb { transform: translateX(60px); }
 
 .theme-dot-btn:hover .swatch { transform: scale(1.16); }
 .theme-dot-btn:active { transform: scale(0.92); }
+.theme-dot-btn:focus:not(:focus-visible) { outline: none; }
+.theme-dot-btn:focus-visible { outline: 2px solid var(--accent-ring); outline-offset: 2px; }
 
 .swatch {
   width: 11px;
