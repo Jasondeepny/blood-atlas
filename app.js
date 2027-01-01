@@ -524,6 +524,28 @@
   });
   applyTheme(document.documentElement.getAttribute('data-theme') || 'apple');
 
+  // Auto-hide floating island nav once scrolled into/past #directory ("全域应用图鉴")
+  const islandNavWrap = document.querySelector('.island-nav-wrap');
+  const directorySection = document.getElementById('directory');
+  if (islandNavWrap && directorySection) {
+    let ticking = false;
+    const syncNavVisibility = () => {
+      const rect = directorySection.getBoundingClientRect();
+      // Hide when the top of "全域应用图鉴" reaches the navbar zone
+      islandNavWrap.classList.toggle('is-hidden', rect.top <= 96);
+      ticking = false;
+    };
+    const onScroll = () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(syncNavVisibility);
+      }
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    syncNavVisibility();
+  }
+
   // Render
   renderBento();
   renderPulseBars();
