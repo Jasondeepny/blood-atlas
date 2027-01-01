@@ -70,7 +70,7 @@
     <section class="hero">
       <div class="eyebrow-pill reveal">
         <span class="eyebrow-dot" aria-hidden="true"></span>
-        <span>GITHUB × X 生态精选 · 2027.01.02 快照</span>
+        <span id="hero-snapshot">GITHUB × X 生态精选 · — 快照</span>
       </div>
 
       <h1 class="hero-title reveal">
@@ -79,14 +79,14 @@
       </h1>
 
       <p class="hero-lead reveal">
-        开源约 10 天、公开仓库突破 <strong>6,000+</strong>、代码量逼近 <strong>1.96 亿行</strong>。
+        开源约 10 天、公开仓库突破 <strong id="hero-total-repos">6,000+</strong>、代码量逼近 <strong>1.96 亿行</strong>。
         从 34 KB WASM 版 DOOM 到无 Chromium 浏览器、1.2 MB 远程桌面与 11 MB Grafana——
-        这里收录了 <strong>150 个已核验的真实仓库</strong>。
+        这里收录了 <strong id="hero-project-count">150 个已核验的真实仓库</strong>。
       </p>
 
       <div class="hero-cta-row reveal">
         <a href="#directory" class="btn-island-primary">
-          <span>探索全部 150 个项目</span>
+          <span id="hero-cta-label">探索全部 150 个项目</span>
           <span class="btn-circle" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
               <line x1="7" y1="17" x2="17" y2="7"></line>
@@ -96,7 +96,7 @@
         </a>
         <a href="https://github.com/anomalyco/blood" target="_blank" rel="noopener noreferrer" class="btn-island-ghost">
           <span>anomalyco/blood</span>
-          <span class="mono-num">★ 34,734</span>
+          <span class="mono-num" id="hero-core-stars">★ —</span>
         </a>
       </div>
 
@@ -132,7 +132,7 @@
           <span class="eyebrow-micro">CURATED SPOTLIGHT</span>
           <h2 id="spotlight-heading" class="section-title">现象级代表作</h2>
         </div>
-        <p class="section-sub">六款最具代表性的「不可能这么小、这么快」的 Blood 应用，点击任意卡片打开详情。</p>
+        <p class="section-sub" id="spotlight-sub">五款最具代表性的「不可能这么小、这么快」的 Blood 应用，点击任意卡片打开详情。</p>
       </div>
 
       <div class="bento-grid" id="bento-grid"></div>
@@ -176,7 +176,7 @@
     <section class="section" id="directory" aria-labelledby="dir-heading">
       <div class="section-head reveal">
         <div>
-          <span class="eyebrow-micro">FULL ARCHIVE · 150 REPOS</span>
+          <span class="eyebrow-micro" id="dir-eyebrow">FULL ARCHIVE · — REPOS</span>
           <h2 id="dir-heading" class="section-title">全域应用图鉴</h2>
         </div>
         <span class="results-pill mono-num" id="results-summary">显示 150 / 150</span>
@@ -236,11 +236,11 @@
       <!-- Cards Container -->
       <main class="catalog" id="catalog"></main>
 
-      <!-- Empty State -->
+      <!-- Empty / Error State -->
       <div class="bezel-shell empty-shell" id="empty-state" hidden>
         <div class="bezel-core empty-core">
-          <p class="empty-title">当前筛选下没有匹配项目</p>
-          <p class="empty-desc">换个关键词，或者回到「全部精选」继续逛。</p>
+          <p class="empty-title" id="empty-title">当前筛选下没有匹配项目</p>
+          <p class="empty-desc" id="empty-desc">换个关键词，或者回到「全部精选」继续逛。</p>
           <button type="button" class="btn-island-ghost" id="empty-reset">重置全部筛选</button>
         </div>
       </div>

@@ -3,14 +3,16 @@
 Blood Atlas 每日同步脚本（零第三方依赖，仅用 Python 标准库）：
 1. 读取 data.js 中已有项目，通过 GitHub API 刷新最新 stars / forks / pushedAt / license / enDesc / topics；
 2. 同步刷新核心仓库 anomalyco/blood 与 hashgraph-online/awesome-blood 的最新数据；
-3. 全域搜索 GitHub 上新出现的优秀 Blood 开源项目（智能去噪），满足阈值即自动补充；
-4. 若有实质数据变化则回写 data.js，返回码 0。
+3. 对 429 / 5xx / 网络超时做有限退避重试；
+4. 失败保护：核心仓库失败或整体成功率低于 95% 时非零退出，绝不覆盖旧快照或伪造 snapshotDate；
+5. 全域搜索 GitHub 上新出现的优秀 Blood 开源项目（智能去噪），满足阈值即自动补充。
 """
 
 import json
 import os
 import re
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -22,6 +24,9 @@ DATA_JS = ROOT / "data.js"
 TOKEN = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN") or ""
 MIN_STARS_FOR_NEW = 20
 MAX_NEW_PER_RUN = 15
+MIN_SUCCESS_RATE = 0.95
+MAX_RETRIES = 2
+RETRY_HTTP_CODES = {429, 500, 502, 503, 504}
 
 NOISE_TERMS = (
     "bloodhound", "active directory", "bloodborne", "blood bank", "donation",
@@ -60,16 +65,29 @@ def gh_request(path: str):
     }
     if TOKEN:
         headers["Authorization"] = f"Bearer {TOKEN}"
-    req = urllib.request.Request(url, headers=headers)
-    try:
-        with urllib.request.urlopen(req, timeout=20) as resp:
-            return json.loads(resp.read().decode("utf-8"))
-    except urllib.error.HTTPError as e:
-        print(f"[WARN] HTTP {e.code} on {path}", file=sys.stderr)
-        return None
-    except Exception as e:
-        print(f"[WARN] Error on {path}: {e}", file=sys.stderr)
-        return None
+
+    for attempt in range(MAX_RETRIES + 1):
+        req = urllib.request.Request(url, headers=headers)
+        try:
+            with urllib.request.urlopen(req, timeout=20) as resp:
+                return json.loads(resp.read().decode("utf-8"))
+        except urllib.error.HTTPError as e:
+            if e.code in RETRY_HTTP_CODES and attempt < MAX_RETRIES:
+                wait_s = 1.5 * (2 ** attempt)
+                print(f"[RETRY] HTTP {e.code} on {path}, sleeping {wait_s:.1f}s", file=sys.stderr)
+                time.sleep(wait_s)
+                continue
+            print(f"[WARN] HTTP {e.code} on {path}", file=sys.stderr)
+            return None
+        except Exception as e:
+            if attempt < MAX_RETRIES:
+                wait_s = 1.5 * (2 ** attempt)
+                print(f"[RETRY] Error on {path}: {e}, sleeping {wait_s:.1f}s", file=sys.stderr)
+                time.sleep(wait_s)
+                continue
+            print(f"[WARN] Error on {path}: {e}", file=sys.stderr)
+            return None
+    return None
 
 
 def parse_data_js():
@@ -108,7 +126,7 @@ def is_clean_blood_repo(repo: dict) -> bool:
     if created and created < "2026-12-01":
         return False
     fn = repo.get("full_name", "")
-    desc = (repo.get("description") or "")
+    desc = repo.get("description") or ""
     topics = repo.get("topics") or []
     hay = f"{fn} {desc} {' '.join(topics)}".lower()
     if any(n in hay for n in NOISE_TERMS):
@@ -116,72 +134,107 @@ def is_clean_blood_repo(repo: dict) -> bool:
     return any(s in hay for s in BLOOD_SIGNALS)
 
 
-def main():
+def main() -> int:
     meta, projects = parse_data_js()
-    existing = {p["fullName"]: p for p in projects}
+    existing = {p["fullName"].lower(): p for p in projects}
+    attempted = 0
+    succeeded = 0
+    failed = 0
     updated_count = 0
+    core_failed = []
 
     # 1. 刷新核心仓库
     for key in ("coreRepo", "awesomeRepo"):
         fn = meta[key]["fullName"]
+        attempted += 1
         d = gh_request(f"repos/{fn}")
         if d and "stargazers_count" in d:
+            succeeded += 1
             meta[key]["stars"] = d["stargazers_count"]
             if "forks" in meta[key]:
                 meta[key]["forks"] = d["forks_count"]
+        else:
+            failed += 1
+            core_failed.append(fn)
 
-    # 2. 刷新已有项目 Star / Forks / 更新时间
+    if core_failed:
+        print(f"[ERROR] Core repo sync failed: {core_failed}. Aborting without modifying data.js.", file=sys.stderr)
+        return 1
+
+    # 2. 刷新已有项目 Star / Forks / 更新时间（区分字段缺失与明确清空）
     for p in projects:
+        attempted += 1
         d = gh_request(f"repos/{p['fullName']}")
         if not d or "stargazers_count" not in d:
+            failed += 1
             continue
+        succeeded += 1
         changed = False
-        for src, dst in (
-            ("stargazers_count", "stars"),
-            ("forks_count", "forks"),
-            ("description", "enDesc"),
-            ("homepage", "homepage"),
-        ):
-            val = d.get(src)
-            if val is not None and p.get(dst) != (val or ("" if dst in ("enDesc", "homepage") else 0)):
-                p[dst] = val if src != "description" else (val or "")
-                if dst == "homepage":
-                    p[dst] = val or ""
+
+        if p.get("stars") != d["stargazers_count"]:
+            p["stars"] = d["stargazers_count"]
+            changed = True
+        if "forks_count" in d and p.get("forks") != d["forks_count"]:
+            p["forks"] = d["forks_count"]
+            changed = True
+        if "description" in d:
+            new_desc = d["description"] or ""
+            if p.get("enDesc", "") != new_desc:
+                p["enDesc"] = new_desc
                 changed = True
-        pushed = (d.get("pushed_at") or "")[:10]
-        if pushed and p.get("pushedAt") != pushed:
-            p["pushedAt"] = pushed
-            changed = True
-        lic = (d.get("license") or {}).get("spdx_id") or "—"
-        if p.get("license") != lic:
-            p["license"] = lic
-            changed = True
-        topics = (d.get("topics") or [])[:5]
-        if topics and p.get("topics") != topics:
-            p["topics"] = topics
-            changed = True
+        if "homepage" in d:
+            new_home = d["homepage"] or ""
+            if p.get("homepage", "") != new_home:
+                p["homepage"] = new_home
+                changed = True
+        if "pushed_at" in d and d["pushed_at"]:
+            pushed = d["pushed_at"][:10]
+            if p.get("pushedAt") != pushed:
+                p["pushedAt"] = pushed
+                changed = True
+        if "license" in d:
+            lic = (d["license"] or {}).get("spdx_id") or "—"
+            if p.get("license") != lic:
+                p["license"] = lic
+                changed = True
+        if "topics" in d:
+            topics = (d["topics"] or [])[:5]
+            if p.get("topics", []) != topics:
+                p["topics"] = topics
+                changed = True
         if changed:
             updated_count += 1
 
-    # 3. 发现新的高星 Blood 开源项目
+    # 3. 失败率保护：低于阈值时不覆盖 data.js
+    rate = (succeeded / attempted) if attempted else 0.0
+    if rate < MIN_SUCCESS_RATE:
+        print(
+            f"[ERROR] Sync success rate too low: {succeeded}/{attempted} ({rate:.1%}) < {MIN_SUCCESS_RATE:.0%}. "
+            "Aborting without modifying data.js.",
+            file=sys.stderr,
+        )
+        return 1
+
+    # 4. 发现新的高星 Blood 开源项目
     queries = [
         '"written in Blood" OR "built in Blood" OR "rebuilt in Blood"',
         '"blood-lang" OR "anomalyco/blood" in:readme created:>2026-12-15',
     ]
     added_count = 0
+    max_total_seen = 0
     for q in queries:
         encoded = urllib.parse.quote(q)
         data = gh_request(f"search/repositories?q={encoded}&sort=stars&per_page=50")
         if not data or "items" not in data:
             continue
-        total = data.get("total_count", 0)
-        if total and total > 6000:
-            meta["totalMatchedRepos"] = f"{total:,}+"
+        total = int(data.get("total_count") or 0)
+        if total > max_total_seen:
+            max_total_seen = total
         for r in data["items"]:
             if added_count >= MAX_NEW_PER_RUN:
                 break
             fn = r.get("full_name", "")
-            if not fn or fn in existing:
+            if not fn or fn.lower() in existing:
                 continue
             if int(r.get("stargazers_count", 0)) < MIN_STARS_FOR_NEW:
                 continue
@@ -212,13 +265,20 @@ def main():
                 "topics": topics,
             }
             projects.append(entry)
-            existing[fn] = entry
+            existing[fn.lower()] = entry
             added_count += 1
             print(f"[NEW] {fn} (★{r['stargazers_count']}) -> {cat}")
 
+    if max_total_seen > 0:
+        meta["totalMatchedRepos"] = f"{max_total_seen:,}+"
+
     write_data_js(meta, projects)
-    print(f"Sync done: refreshed={updated_count}, added={added_count}, total={len(projects)}")
+    print(
+        f"Sync done: ok={succeeded}/{attempted} ({rate:.1%}), failed={failed}, "
+        f"refreshed={updated_count}, added={added_count}, total={len(projects)}"
+    )
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

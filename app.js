@@ -4,6 +4,58 @@
   const FAV_KEY = 'blood_atlas_favorites_v1';
   const THEME_KEY = 'blood_atlas_theme_v1';
 
+  // Theme switcher always works even if data.js fails
+  const themeSwitcher = document.querySelector('.theme-switcher');
+  const themeBtns = document.querySelectorAll('[data-set-theme]');
+  const themeOrder = { apple: '0', wechat: '1', obsidian: '2' };
+  function applyTheme(theme) {
+    const valid = ['apple', 'wechat', 'obsidian'].includes(theme) ? theme : 'apple';
+    document.documentElement.setAttribute('data-theme', valid);
+    if (themeSwitcher) themeSwitcher.setAttribute('data-active', themeOrder[valid]);
+    themeBtns.forEach((btn) => {
+      const active = btn.dataset.setTheme === valid;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-pressed', String(active));
+    });
+    try {
+      localStorage.setItem(THEME_KEY, valid);
+    } catch {
+      // ignore storage errors
+    }
+  }
+  themeBtns.forEach((btn) => {
+    btn.addEventListener('click', () => applyTheme(btn.dataset.setTheme));
+  });
+  applyTheme(document.documentElement.getAttribute('data-theme') || 'apple');
+
+  // Guard against missing/corrupt data.js
+  if (!META || !Array.isArray(META.categories) || !Array.isArray(PROJECTS)) {
+    const emptyEl = document.getElementById('empty-state');
+    const emptyTitle = document.getElementById('empty-title');
+    const emptyDesc = document.getElementById('empty-desc');
+    const emptyBtn = document.getElementById('empty-reset');
+    if (emptyEl && emptyTitle && emptyDesc && emptyBtn) {
+      emptyTitle.textContent = '项目数据加载失败';
+      emptyDesc.textContent = '未能读取 data.js，请检查网络或点击下方按钮重试。';
+      emptyBtn.textContent = '重新加载';
+      emptyBtn.addEventListener('click', () => location.reload());
+      emptyEl.hidden = false;
+    }
+    return;
+  }
+
+  document.documentElement.classList.add('js-reveal');
+
+  function safeHttpUrl(url) {
+    if (!url || typeof url !== 'string') return '';
+    try {
+      const parsed = new URL(url, location.origin);
+      return parsed.protocol === 'https:' || parsed.protocol === 'http:' ? parsed.href : '';
+    } catch {
+      return '';
+    }
+  }
+
   const categories = [
     ...META.categories,
     { id: '__x__', label: 'X 热帖精选' },
@@ -149,13 +201,31 @@
   const elDrawerHomepage = document.getElementById('drawer-homepage');
   const elDrawerFavBtn = document.getElementById('drawer-fav-btn');
 
-  // Stats
+  // Stats & dynamic hero copy
   const totalStars = PROJECTS.reduce((acc, p) => acc + p.stars, 0);
+  const snapLabel = (META.snapshotDate || '').replace(/-/g, '.');
+  const elHeroSnapshot = document.getElementById('hero-snapshot');
+  const elHeroTotalRepos = document.getElementById('hero-total-repos');
+  const elHeroProjectCount = document.getElementById('hero-project-count');
+  const elHeroCtaLabel = document.getElementById('hero-cta-label');
+  const elHeroCoreStars = document.getElementById('hero-core-stars');
+  const elDirEyebrow = document.getElementById('dir-eyebrow');
+  const elSpotlightSub = document.getElementById('spotlight-sub');
+  const elEmptyTitle = document.getElementById('empty-title');
+  const elEmptyDesc = document.getElementById('empty-desc');
+
   elCoreStars.textContent = fmtShort(META.coreRepo.stars);
   elStatCount.textContent = fmtNum(PROJECTS.length);
   elStatStars.textContent = fmtNum(totalStars);
   elStatCore.textContent = fmtNum(META.coreRepo.stars);
   elStatTotal.textContent = META.totalMatchedRepos;
+  if (elHeroSnapshot && snapLabel) elHeroSnapshot.textContent = `GITHUB × X 生态精选 · ${snapLabel} 快照`;
+  if (elHeroTotalRepos) elHeroTotalRepos.textContent = META.totalMatchedRepos;
+  if (elHeroProjectCount) elHeroProjectCount.textContent = `${fmtNum(PROJECTS.length)} 个已核验的真实仓库`;
+  if (elHeroCtaLabel) elHeroCtaLabel.textContent = `探索全部 ${fmtNum(PROJECTS.length)} 个项目`;
+  if (elHeroCoreStars) elHeroCoreStars.textContent = `★ ${fmtNum(META.coreRepo.stars)}`;
+  if (elDirEyebrow) elDirEyebrow.textContent = `FULL ARCHIVE · ${fmtNum(PROJECTS.length)} REPOS`;
+  if (elSpotlightSub) elSpotlightSub.textContent = `${BENTO_SPECS.length} 款最具代表性的「不可能这么小、这么快」的 Blood 应用，点击任意卡片打开详情。`;
 
   function renderBento() {
     elBentoGrid.innerHTML = BENTO_SPECS.map((spec) => {
@@ -280,6 +350,15 @@
     elCatalog.classList.toggle('is-list', state.view === 'list');
     if (list.length === 0) {
       elCatalog.innerHTML = '';
+      if (elEmptyTitle && elEmptyDesc) {
+        if (state.onlyFavs && state.favorites.size === 0) {
+          elEmptyTitle.textContent = '你还没有收藏任何项目';
+          elEmptyDesc.textContent = '点击任意项目卡片右上角的书签图标，把喜欢的仓库收进这里。';
+        } else {
+          elEmptyTitle.textContent = '当前筛选下没有匹配项目';
+          elEmptyDesc.textContent = '换个关键词，或者回到「全部精选」继续逛。';
+        }
+      }
       elEmpty.hidden = false;
       return;
     }
@@ -346,14 +425,21 @@
 
     elDrawerClone.textContent = `git clone https://github.com/${p.fullName}.git`;
     elCopyClone.textContent = '复制';
-    elDrawerGithub.href = p.url;
-    elDrawerHomepage.hidden = !p.homepage;
-    if (p.homepage) elDrawerHomepage.href = p.homepage;
+    elDrawerGithub.href = safeHttpUrl(p.url) || '#';
+    const validHome = safeHttpUrl(p.homepage);
+    if (validHome) {
+      elDrawerHomepage.href = validHome;
+      elDrawerHomepage.hidden = false;
+    } else {
+      elDrawerHomepage.removeAttribute('href');
+      elDrawerHomepage.hidden = true;
+    }
 
     syncDrawerFav();
     elBackdrop.hidden = false;
     elDrawer.hidden = false;
     document.body.style.overflow = 'hidden';
+    if (islandNavWrap) islandNavWrap.classList.add('is-hidden');
     elDrawerClose.focus();
   }
 
@@ -369,6 +455,7 @@
     elBackdrop.hidden = true;
     elDrawer.hidden = true;
     document.body.style.overflow = '';
+    if (typeof syncNavVisibility === 'function') syncNavVisibility();
   }
 
   function toggleFavorite(id) {
@@ -388,14 +475,30 @@
     renderCatalog();
   }
 
-  // Pointer-tracking hardware sheen on catalog cards
-  elCatalog.addEventListener('pointermove', (e) => {
-    const card = e.target.closest('.card-shell');
-    if (!card) return;
-    const rect = card.getBoundingClientRect();
-    card.style.setProperty('--mx', `${e.clientX - rect.left}px`);
-    card.style.setProperty('--my', `${e.clientY - rect.top}px`);
-  });
+  // Pointer-tracking hardware sheen on fine-pointer hover devices only
+  if (window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    let sheenRaf = 0;
+    let lastCard = null;
+    let lastX = 0;
+    let lastY = 0;
+    elCatalog.addEventListener('pointermove', (e) => {
+      const card = e.target.closest('.card-shell');
+      if (!card) return;
+      lastCard = card;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      if (!sheenRaf) {
+        sheenRaf = requestAnimationFrame(() => {
+          if (lastCard) {
+            const rect = lastCard.getBoundingClientRect();
+            lastCard.style.setProperty('--mx', `${lastX - rect.left}px`);
+            lastCard.style.setProperty('--my', `${lastY - rect.top}px`);
+          }
+          sheenRaf = 0;
+        });
+      }
+    }, { passive: true });
+  }
 
   // Scroll Reveal via IntersectionObserver
   function initReveal() {
@@ -428,7 +531,9 @@
     const row = e.target.closest('[data-jump-cat]');
     if (!row) return;
     state.category = row.dataset.jumpCat;
+    state.query = '';
     state.onlyFavs = false;
+    elSearchInput.value = '';
     renderCategories();
     renderCatalog();
     document.getElementById('directory').scrollIntoView({ behavior: 'smooth' });
@@ -500,39 +605,30 @@
     }
   });
 
-  // Theme switcher with sliding thumb
-  const themeSwitcher = document.querySelector('.theme-switcher');
-  const themeBtns = document.querySelectorAll('[data-set-theme]');
-  const themeOrder = { apple: '0', wechat: '1', obsidian: '2' };
-  function applyTheme(theme) {
-    const valid = ['apple', 'wechat', 'obsidian'].includes(theme) ? theme : 'apple';
-    document.documentElement.setAttribute('data-theme', valid);
-    if (themeSwitcher) themeSwitcher.setAttribute('data-active', themeOrder[valid]);
-    themeBtns.forEach((btn) => {
-      const active = btn.dataset.setTheme === valid;
-      btn.classList.toggle('active', active);
-      btn.setAttribute('aria-pressed', String(active));
-    });
-    try {
-      localStorage.setItem(THEME_KEY, valid);
-    } catch {
-      // ignore storage errors
-    }
-  }
-  themeBtns.forEach((btn) => {
-    btn.addEventListener('click', () => applyTheme(btn.dataset.setTheme));
-  });
-  applyTheme(document.documentElement.getAttribute('data-theme') || 'apple');
-
-  // Auto-hide floating island nav once scrolled into/past #directory ("全域应用图鉴")
+  // Direction-aware auto-hide floating island nav
   const islandNavWrap = document.querySelector('.island-nav-wrap');
   const directorySection = document.getElementById('directory');
+  let syncNavVisibility = null;
   if (islandNavWrap && directorySection) {
     let ticking = false;
-    const syncNavVisibility = () => {
-      const rect = directorySection.getBoundingClientRect();
-      // Hide when the top of "全域应用图鉴" reaches the navbar zone
-      islandNavWrap.classList.toggle('is-hidden', rect.top <= 96);
+    let lastScrollY = window.scrollY;
+    syncNavVisibility = () => {
+      if (state.activeProject) {
+        islandNavWrap.classList.add('is-hidden');
+        ticking = false;
+        return;
+      }
+      const curY = window.scrollY;
+      const delta = curY - lastScrollY;
+      const dirTop = directorySection.getBoundingClientRect().top;
+      if (dirTop > 96 || islandNavWrap.contains(document.activeElement)) {
+        islandNavWrap.classList.remove('is-hidden');
+      } else if (delta > 8) {
+        islandNavWrap.classList.add('is-hidden');
+      } else if (delta < -24) {
+        islandNavWrap.classList.remove('is-hidden');
+      }
+      lastScrollY = curY;
       ticking = false;
     };
     const onScroll = () => {
@@ -543,6 +639,7 @@
     };
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll, { passive: true });
+    islandNavWrap.addEventListener('focusin', () => islandNavWrap.classList.remove('is-hidden'));
     syncNavVisibility();
   }
 

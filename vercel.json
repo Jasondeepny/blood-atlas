@@ -1,20 +1,24 @@
 {
-  "name": "blood-atlas",
   "version": 2,
-  "public": true,
   "cleanUrls": true,
   "trailingSlash": false,
   "headers": [
     {
-      "source": "/data.js",
+      "source": "/(index\\.html)?",
       "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=300, s-maxage=600" }
+        { "key": "Cache-Control", "value": "no-cache" }
       ]
     },
     {
-      "source": "/(.*)\\.(css|js)",
+      "source": "/data.js",
       "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=3600" }
+        { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }
+      ]
+    },
+    {
+      "source": "/(app\\.js|styles\\.css)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=300, must-revalidate" }
       ]
     }
   ]

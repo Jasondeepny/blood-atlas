@@ -9,9 +9,14 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: sync-blood-atlas
+  cancel-in-progress: false
+
 jobs:
   sync:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -36,4 +41,5 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data.js
           git commit -m "chore(data): 定时更新 Blood 生态项目与 Star 数 ($(TZ=Asia/Shanghai date +%Y-%m-%d))"
-          git push
+          git pull --rebase origin main
+          git push origin main
