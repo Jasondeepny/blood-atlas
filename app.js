@@ -36,6 +36,7 @@
       onlyFavChip: '仅看收藏 ×',
       resetBtn: '重置',
       resetAllBtn: '重置全部筛选',
+      backTopLabel: '回到顶部',
       footerNote: 'Blood 目前处于 early pre-alpha，请勿将未审计加密/TLS 用于生产环境。',
       drawerUpdated: '最近提交',
       drawerCloneLbl: '快速克隆',
@@ -119,6 +120,7 @@
       onlyFavChip: 'Bookmarks ×',
       resetBtn: 'Reset',
       resetAllBtn: 'Reset All Filters',
+      backTopLabel: 'Back to top',
       footerNote: 'Blood is early pre-alpha. Do not use unaudited cryptography or TLS in production.',
       drawerUpdated: 'Last Push',
       drawerCloneLbl: 'Quick Clone',
@@ -407,6 +409,7 @@
   const elEmptyTitle = document.getElementById('empty-title');
   const elEmptyDesc = document.getElementById('empty-desc');
   const elEmptyReset = document.getElementById('empty-reset');
+  const elBackTop = document.getElementById('back-top');
   const elViewBtns = document.querySelectorAll('.view-btn');
 
   // Command palette refs
@@ -473,6 +476,10 @@
     if (elSpotlightSub) elSpotlightSub.textContent = tr.spotlightSub(SHOWCASE_SPECS.length);
     if (elSearchInput) elSearchInput.placeholder = tr.searchPlaceholder;
     if (elCmdInput) elCmdInput.placeholder = tr.cmdInputPlaceholder;
+    if (elBackTop) {
+      elBackTop.title = tr.backTopLabel;
+      elBackTop.setAttribute('aria-label', tr.backTopLabel);
+    }
   }
 
   function renderShowcaseRail() {
@@ -834,6 +841,7 @@
     syncNavVisibility = () => {
       if (state.activeProject || !elCmdDialog.hidden) {
         islandWrap.classList.add('is-hidden');
+        if (elBackTop) elBackTop.classList.remove('is-visible');
         ticking = false;
         return;
       }
@@ -841,6 +849,9 @@
       const kbFocused = document.activeElement && islandWrap.contains(document.activeElement) && document.activeElement.matches(':focus-visible');
       const shouldHide = dirTop <= 96 && !kbFocused && Date.now() >= suppressNavHideUntil;
       islandWrap.classList.toggle('is-hidden', shouldHide);
+      if (elBackTop) {
+        elBackTop.classList.toggle('is-visible', window.scrollY > 420 && !state.activeProject && elCmdDialog.hidden);
+      }
       ticking = false;
     };
     const onScroll = () => {
@@ -877,6 +888,13 @@
   }
 
   // Event bindings
+  if (elBackTop) {
+    elBackTop.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      elBackTop.blur();
+    });
+  }
+
   if (elLangToggle) {
     elLangToggle.addEventListener('click', () => {
       setLanguage(currentLang === 'en' ? 'zh' : 'en');
