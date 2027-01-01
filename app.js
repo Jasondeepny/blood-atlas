@@ -320,9 +320,14 @@
       ].join(' ').toLowerCase().includes(q);
     });
 
-    if (state.sort === 'stars') list.sort((a, b) => b.stars - a.stars);
-    else if (state.sort === 'pushed') list.sort((a, b) => b.pushedAt.localeCompare(a.pushedAt) || b.stars - a.stars);
-    else if (state.sort === 'name') list.sort((a, b) => a.zhTitle.localeCompare(b.zhTitle));
+    const isOfficial = (p) => p.badge === '官方' || (p.owner || '').toLowerCase() === 'anomalyco';
+    if (state.sort === 'stars') {
+      list.sort((a, b) => (Number(isOfficial(b)) - Number(isOfficial(a))) || (b.stars - a.stars));
+    } else if (state.sort === 'pushed') {
+      list.sort((a, b) => b.pushedAt.localeCompare(a.pushedAt) || (Number(isOfficial(b)) - Number(isOfficial(a))) || (b.stars - a.stars));
+    } else if (state.sort === 'name') {
+      list.sort((a, b) => a.zhTitle.localeCompare(b.zhTitle));
+    }
     return list;
   }
 

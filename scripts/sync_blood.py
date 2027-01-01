@@ -221,6 +221,7 @@ def main() -> int:
     queries = [
         '"written in Blood" OR "built in Blood" OR "rebuilt in Blood"',
         '"blood-lang" OR "anomalyco/blood" in:readme created:>2026-12-15',
+        '"bloodlang" in:name,description,topics',
     ]
     added_count = 0
     max_total_seen = 0
