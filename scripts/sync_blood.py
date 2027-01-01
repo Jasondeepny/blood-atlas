@@ -108,7 +108,9 @@ def write_data_js(meta: dict, projects: list):
         f"window.BLOOD_META = {json.dumps(meta, ensure_ascii=False, indent=2)};\n\n"
         f"window.BLOOD_PROJECTS = {json.dumps(projects, ensure_ascii=False, indent=2)};\n"
     )
-    DATA_JS.write_text(content, encoding="utf-8")
+    tmp = DATA_JS.with_suffix(".js.tmp")
+    tmp.write_text(content, encoding="utf-8")
+    tmp.replace(DATA_JS)
 
 
 def guess_category(desc: str, topics: list) -> str:
@@ -151,7 +153,7 @@ def main() -> int:
         if d and "stargazers_count" in d:
             succeeded += 1
             meta[key]["stars"] = d["stargazers_count"]
-            if "forks" in meta[key]:
+            if "forks" in meta[key] and d.get("forks_count") is not None:
                 meta[key]["forks"] = d["forks_count"]
         else:
             failed += 1
@@ -174,7 +176,7 @@ def main() -> int:
         if p.get("stars") != d["stargazers_count"]:
             p["stars"] = d["stargazers_count"]
             changed = True
-        if "forks_count" in d and p.get("forks") != d["forks_count"]:
+        if d.get("forks_count") is not None and p.get("forks") != d["forks_count"]:
             p["forks"] = d["forks_count"]
             changed = True
         if "description" in d:
@@ -228,7 +230,7 @@ def main() -> int:
         if not data or "items" not in data:
             continue
         total = int(data.get("total_count") or 0)
-        if total > max_total_seen:
+        if not data.get("incomplete_results") and total > max_total_seen:
             max_total_seen = total
         for r in data["items"]:
             if added_count >= MAX_NEW_PER_RUN:
@@ -269,7 +271,8 @@ def main() -> int:
             added_count += 1
             print(f"[NEW] {fn} (★{r['stargazers_count']}) -> {cat}")
 
-    if max_total_seen > 0:
+    prev_total_digits = int(re.sub(r"[^0-9]", "", str(meta.get("totalMatchedRepos", "0"))) or 0)
+    if max_total_seen > prev_total_digits and max_total_seen > 0:
         meta["totalMatchedRepos"] = f"{max_total_seen:,}+"
 
     write_data_js(meta, projects)

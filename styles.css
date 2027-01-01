@@ -249,7 +249,7 @@ body {
   font-style: italic;
   font-weight: 400;
   font-size: 1.12rem;
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 
 .pulse-dot {
@@ -481,7 +481,7 @@ body {
   font-style: italic;
   font-weight: 400;
   font-size: 1.08em;
-  color: var(--accent);
+  color: var(--accent-ink);
   letter-spacing: -0.015em;
 }
 
@@ -548,7 +548,7 @@ body {
 
 .btn-island-primary:hover .btn-circle {
   transform: translate(2px, -2px) scale(1.06);
-  background: var(--accent);
+  background: var(--accent-solid, var(--accent));
   color: #ffffff;
 }
 
@@ -797,7 +797,7 @@ body {
   white-space: nowrap;
 }
 
-.tl-clip.c1 { left: 2%; width: 58%; background: var(--accent); color: #ffffff; opacity: 0.92; }
+.tl-clip.c1 { left: 2%; width: 58%; background: var(--accent-solid, var(--accent)); color: #ffffff; }
 .tl-clip.c2 { left: 62%; width: 34%; background: var(--art-clip-muted); color: var(--art-clip-muted-ink); }
 .tl-clip.c3 { left: 14%; width: 42%; background: var(--art-clip-muted); color: var(--art-clip-muted-ink); }
 .tl-clip.c4 { left: 58%; width: 30%; background: var(--accent-soft); border: 1px solid var(--accent-ring); color: var(--accent-ink); }
@@ -811,7 +811,7 @@ body {
 }
 
 .art-term .ok { color: var(--ink); }
-.art-term .acc { color: var(--accent); font-weight: 600; }
+.art-term .acc { color: var(--accent-ink); font-weight: 600; }
 
 .art-metric-big {
   display: flex;
@@ -830,7 +830,7 @@ body {
 }
 
 .art-big-num span {
-  color: var(--accent);
+  color: var(--accent-ink);
   font-size: 0.52em;
   margin-left: 3px;
 }
@@ -1143,7 +1143,7 @@ body {
 .cat-count {
   font-family: var(--font-mono);
   font-size: 0.68rem;
-  opacity: 0.68;
+  opacity: 0.85;
 }
 
 /* Catalog Grid — Double-Bezel Cards */
@@ -1269,7 +1269,7 @@ body {
 }
 
 .fav-btn.saved {
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 
 .fav-btn.saved svg {
@@ -1659,7 +1659,7 @@ body {
   font-family: var(--font-serif);
   font-style: italic;
   font-weight: 400;
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 
 .footer-links {

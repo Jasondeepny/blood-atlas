@@ -48,8 +48,10 @@
 
   function safeHttpUrl(url) {
     if (!url || typeof url !== 'string') return '';
+    const trimmed = url.trim();
+    if (!trimmed) return '';
     try {
-      const parsed = new URL(url, location.origin);
+      const parsed = new URL(trimmed);
       return parsed.protocol === 'https:' || parsed.protocol === 'http:' ? parsed.href : '';
     } catch {
       return '';
@@ -425,7 +427,14 @@
 
     elDrawerClone.textContent = `git clone https://github.com/${p.fullName}.git`;
     elCopyClone.textContent = '复制';
-    elDrawerGithub.href = safeHttpUrl(p.url) || '#';
+    const validRepoUrl = safeHttpUrl(p.url);
+    if (validRepoUrl) {
+      elDrawerGithub.href = validRepoUrl;
+      elDrawerGithub.hidden = false;
+    } else {
+      elDrawerGithub.removeAttribute('href');
+      elDrawerGithub.hidden = true;
+    }
     const validHome = safeHttpUrl(p.homepage);
     if (validHome) {
       elDrawerHomepage.href = validHome;
@@ -436,10 +445,13 @@
     }
 
     syncDrawerFav();
+    if (islandNavWrap) {
+      navHiddenBeforeDrawer = islandNavWrap.classList.contains('is-hidden');
+      islandNavWrap.classList.add('is-hidden');
+    }
     elBackdrop.hidden = false;
     elDrawer.hidden = false;
     document.body.style.overflow = 'hidden';
-    if (islandNavWrap) islandNavWrap.classList.add('is-hidden');
     elDrawerClose.focus();
   }
 
@@ -455,6 +467,9 @@
     elBackdrop.hidden = true;
     elDrawer.hidden = true;
     document.body.style.overflow = '';
+    if (islandNavWrap) {
+      islandNavWrap.classList.toggle('is-hidden', navHiddenBeforeDrawer);
+    }
     if (typeof syncNavVisibility === 'function') syncNavVisibility();
   }
 
@@ -605,13 +620,14 @@
     }
   });
 
-  // Direction-aware auto-hide floating island nav
+  // Direction-aware auto-hide floating island nav (accumulates delta across slow scrolling)
   const islandNavWrap = document.querySelector('.island-nav-wrap');
   const directorySection = document.getElementById('directory');
+  let navHiddenBeforeDrawer = false;
   let syncNavVisibility = null;
   if (islandNavWrap && directorySection) {
     let ticking = false;
-    let lastScrollY = window.scrollY;
+    let anchorY = window.scrollY;
     syncNavVisibility = () => {
       if (state.activeProject) {
         islandNavWrap.classList.add('is-hidden');
@@ -619,16 +635,18 @@
         return;
       }
       const curY = window.scrollY;
-      const delta = curY - lastScrollY;
+      const delta = curY - anchorY;
       const dirTop = directorySection.getBoundingClientRect().top;
       if (dirTop > 96 || islandNavWrap.contains(document.activeElement)) {
         islandNavWrap.classList.remove('is-hidden');
-      } else if (delta > 8) {
+        anchorY = curY;
+      } else if (delta > 12) {
         islandNavWrap.classList.add('is-hidden');
+        anchorY = curY;
       } else if (delta < -24) {
         islandNavWrap.classList.remove('is-hidden');
+        anchorY = curY;
       }
-      lastScrollY = curY;
       ticking = false;
     };
     const onScroll = () => {
