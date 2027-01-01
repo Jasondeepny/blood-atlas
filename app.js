@@ -76,8 +76,8 @@
     if (!pushedAt) return { cls: 'cool', label: '留档' };
     const d = new Date(pushedAt + 'T00:00:00Z');
     const days = Math.max(0, Math.round((snapDate - d) / 86400000));
-    if (days <= 4) return { cls: 'hot', label: '活跃' };
-    if (days <= 14) return { cls: 'warm', label: '近期' };
+    if (days <= 7) return { cls: 'hot', label: '活跃' };
+    if (days <= 21) return { cls: 'warm', label: '近期' };
     return { cls: 'cool', label: pushedAt.slice(5) };
   }
 
@@ -286,7 +286,7 @@
   if (elStatCore) elStatCore.textContent = fmtNum(coreStars);
   if (elStatActive) elStatActive.textContent = `${fmtNum(activeCount)}`;
   if (elDirEyebrow) elDirEyebrow.textContent = `FULL ARCHIVE · ${fmtNum(PROJECTS.length)} REPOS`;
-  if (elSpotlightSub) elSpotlightSub.textContent = `${SHOWCASE_SPECS.length} 款「一卡一景」的硬核代表作，左右滑动浏览`;
+  if (elSpotlightSub) elSpotlightSub.textContent = `${SHOWCASE_SPECS.length} 款最具代表性的 Blood 开源作品，左右滑动浏览`;
 
   function renderShowcaseRail() {
     elShowcaseRail.innerHTML = SHOWCASE_SPECS.map((spec) => {
@@ -584,9 +584,9 @@
     const matched = (q ? PROJECTS.filter((p) => p._search.includes(q)) : PROJECTS)
       .slice(0, 12);
     const quickActions = !q ? [
-      `<button type="button" class="cmd-item" data-cmd-theme="apple"><span class="cmd-item-main"><span class="cmd-item-title">切换主题 · 冰晶白（Apple 极简）</span><span class="cmd-item-sub">明净通透的高光玻璃材质</span></span><span class="cmd-item-meta">THEME</span></button>`,
-      `<button type="button" class="cmd-item" data-cmd-theme="wechat"><span class="cmd-item-main"><span class="cmd-item-title">切换主题 · 薄荷翡翠（微信绿）</span><span class="cmd-item-sub">清爽柔和的小清新风格</span></span><span class="cmd-item-meta">THEME</span></button>`,
-      `<button type="button" class="cmd-item" data-cmd-theme="obsidian"><span class="cmd-item-main"><span class="cmd-item-title">切换主题 · 熏黑钛金（暗黑）</span><span class="cmd-item-sub">深邃黑曜石 + 动脉绯红</span></span><span class="cmd-item-meta">THEME</span></button>`,
+      `<button type="button" class="cmd-item" data-cmd-theme="apple"><span class="cmd-item-main"><span class="cmd-item-title">切换主题 · 极简白底</span><span class="cmd-item-sub">清爽纯净的浅色风格</span></span><span class="cmd-item-meta">THEME</span></button>`,
+      `<button type="button" class="cmd-item" data-cmd-theme="wechat"><span class="cmd-item-main"><span class="cmd-item-title">切换主题 · 微信绿</span><span class="cmd-item-sub">柔和通透的小清新风格</span></span><span class="cmd-item-meta">THEME</span></button>`,
+      `<button type="button" class="cmd-item" data-cmd-theme="obsidian"><span class="cmd-item-main"><span class="cmd-item-title">切换主题 · 暗黑模式</span><span class="cmd-item-sub">深邃低饱和暗色风格</span></span><span class="cmd-item-meta">THEME</span></button>`,
     ].join('') : '';
 
     const projHtml = matched.map((p) => `

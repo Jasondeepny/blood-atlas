@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Blood Atlas — 液态玻璃开源图鉴</title>
-  <meta name="description" content="Blood 编程语言（anomalyco/blood）生态精选开源应用图鉴，收录 175+ 个已核验项目，支持冰晶白、微信绿与熏黑钛金三材质切换，每日 20:00 自动同步。" />
+  <title>Blood Atlas — Blood 开源应用图鉴</title>
+  <meta name="description" content="Blood 编程语言（anomalyco/blood）生态开源应用精选图鉴，收录 175+ 个高星开源应用、工具与框架，每日自动同步 GitHub 最新数据。" />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="Blood Atlas — 生态精选开源图鉴" />
-  <meta property="og:description" content="收录 GitHub 全域 175+ 个已核验的 Blood 开源应用、工具与框架，含活跃度红绿灯、运行形态徽章与 llms.txt。" />
+  <meta property="og:title" content="Blood Atlas — Blood 开源应用图鉴" />
+  <meta property="og:description" content="收录 GitHub 全域 175+ 个精选 Blood 开源应用、工具与框架，每日 20:00 自动更新最新 Star 与新项目。" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Blood Atlas — 生态精选开源图鉴" />
-  <meta name="twitter:description" content="用 Blood 写出的开源杰作：从 34 KB WASM DOOM 到无 Chromium 浏览器与 1.2 MB 远程桌面。" />
+  <meta name="twitter:title" content="Blood Atlas — Blood 开源应用图鉴" />
+  <meta name="twitter:description" content="用 Blood 写出的开源杰作：从 34 KB WASM 版 DOOM 到无 Chromium 浏览器与 1.2 MB 远程桌面。" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 28'%3E%3Cpath d='M12 1.5C12 1.5 2.5 12.2 2.5 18.2C2.5 23.336 6.753 27.2 12 27.2C17.247 27.2 21.5 23.336 21.5 18.2C21.5 12.2 12 1.5 12 1.5Z' fill='%23d91c34'/%3E%3C/svg%3E" />
   <script>
     (function () {
@@ -45,10 +45,9 @@
       </a>
 
       <div class="island-links">
-        <a href="#showcase">橱窗</a>
+        <a href="#showcase">精选</a>
         <a href="#pulse">生态</a>
         <a href="#directory">图鉴</a>
-        <a href="llms.txt" target="_blank" rel="noopener noreferrer" class="hide-sm mono-num">llms.txt</a>
       </div>
 
       <button type="button" class="cmd-trigger" id="cmd-trigger" aria-label="打开快捷指令搜索">
@@ -61,15 +60,15 @@
       </button>
 
       <div class="island-actions">
-        <div class="theme-switcher" role="group" aria-label="切换材质主题">
+        <div class="theme-switcher" role="group" aria-label="切换主题风格">
           <span class="theme-thumb" aria-hidden="true"></span>
-          <button type="button" class="theme-dot-btn" data-set-theme="apple" title="冰晶白（Apple 极简）" aria-label="极简白底">
+          <button type="button" class="theme-dot-btn" data-set-theme="apple" title="极简白底" aria-label="极简白底">
             <span class="swatch swatch-apple" aria-hidden="true"></span>
           </button>
-          <button type="button" class="theme-dot-btn" data-set-theme="wechat" title="薄荷翡翠（微信绿）" aria-label="微信绿">
+          <button type="button" class="theme-dot-btn" data-set-theme="wechat" title="微信绿" aria-label="微信绿">
             <span class="swatch swatch-wechat" aria-hidden="true"></span>
           </button>
-          <button type="button" class="theme-dot-btn" data-set-theme="obsidian" title="熏黑钛金（暗黑）" aria-label="黑曜石暗黑">
+          <button type="button" class="theme-dot-btn" data-set-theme="obsidian" title="暗黑模式" aria-label="暗黑模式">
             <span class="swatch swatch-obsidian" aria-hidden="true"></span>
           </button>
         </div>
@@ -146,11 +145,11 @@
     <section class="section-rail" id="showcase" aria-labelledby="showcase-heading">
       <div class="section-bar reveal">
         <div>
-          <span class="eyebrow-micro">GLASS SHOWCASE · 01—05</span>
-          <h2 id="showcase-heading" class="section-title">现象级代表作橱窗</h2>
+          <span class="eyebrow-micro">FEATURED · 01—05</span>
+          <h2 id="showcase-heading" class="section-title">精选代表作</h2>
         </div>
         <div class="rail-controls">
-          <span class="section-hint hide-sm" id="spotlight-sub">五款「一卡一景」的硬核代表作，左右滑动浏览</span>
+          <span class="section-hint hide-sm" id="spotlight-sub">5 款最具代表性的 Blood 开源作品，左右滑动浏览</span>
           <button type="button" class="rail-btn" id="rail-prev" aria-label="向左滚动橱窗">
             <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
           </button>
@@ -170,11 +169,10 @@
           <span class="eyebrow-micro">ECOSYSTEM PULSE</span>
           <h2 id="pulse-heading" class="section-title">赛道星标分布</h2>
           <p class="pulse-desc">
-            点击右侧任意赛道柱条，直接清空筛选并定位到对应赛道。数据每日 20:00 由 GitHub Actions 自动同步，并同步生成面向 AI Agent 的
-            <a href="llms.txt" target="_blank" rel="noopener noreferrer" class="inline-link mono-num">llms.txt</a>。
+            点击右侧任意赛道，直接筛选下方对应项目。数据每日 20:00 自动同步 GitHub 最新 Star 与新项目。
           </p>
           <div class="legend-row">
-            <span class="legend-item"><i class="act-dot hot"></i>本周活跃</span>
+            <span class="legend-item"><i class="act-dot hot"></i>近 7 天活跃</span>
             <span class="legend-item"><i class="act-dot warm"></i>近期更新</span>
             <span class="legend-item"><i class="act-dot cool"></i>稳定留档</span>
           </div>
@@ -332,7 +330,7 @@
           <span class="d-val mono-num" id="drawer-license">—</span>
         </div>
         <div class="d-stat">
-          <span class="d-lbl">活跃度</span>
+          <span class="d-lbl">最近提交</span>
           <span class="d-val mono-num" id="drawer-pushed">—</span>
         </div>
       </div>
