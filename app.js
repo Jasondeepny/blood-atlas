@@ -500,11 +500,14 @@
     }
   });
 
-  // Theme switcher
+  // Theme switcher with sliding thumb
+  const themeSwitcher = document.querySelector('.theme-switcher');
   const themeBtns = document.querySelectorAll('[data-set-theme]');
+  const themeOrder = { apple: '0', wechat: '1', obsidian: '2' };
   function applyTheme(theme) {
     const valid = ['apple', 'wechat', 'obsidian'].includes(theme) ? theme : 'apple';
     document.documentElement.setAttribute('data-theme', valid);
+    if (themeSwitcher) themeSwitcher.setAttribute('data-active', themeOrder[valid]);
     themeBtns.forEach((btn) => {
       const active = btn.dataset.setTheme === valid;
       btn.classList.toggle('active', active);

@@ -42,18 +42,16 @@
         </a>
       </div>
       <div class="island-actions">
-        <div class="theme-switcher" role="group" aria-label="切换主题风格">
-          <button type="button" class="theme-dot-btn active" data-set-theme="apple" title="极简白底 Apple 风格" aria-label="极简白底">
+        <div class="theme-switcher" role="group" aria-label="切换主题风格" data-active="0">
+          <span class="theme-thumb" aria-hidden="true"></span>
+          <button type="button" class="theme-dot-btn active" data-set-theme="apple" data-index="0" title="极简白底 Apple 风格" aria-label="极简白底">
             <span class="swatch swatch-apple" aria-hidden="true"></span>
-            <span class="hide-md">白底</span>
           </button>
-          <button type="button" class="theme-dot-btn" data-set-theme="wechat" title="微信绿小清新" aria-label="微信绿">
+          <button type="button" class="theme-dot-btn" data-set-theme="wechat" data-index="1" title="微信绿小清新" aria-label="微信绿">
             <span class="swatch swatch-wechat" aria-hidden="true"></span>
-            <span class="hide-md">微信绿</span>
           </button>
-          <button type="button" class="theme-dot-btn" data-set-theme="obsidian" title="黑曜石暗色" aria-label="黑曜石">
+          <button type="button" class="theme-dot-btn" data-set-theme="obsidian" data-index="2" title="黑曜石暗色" aria-label="黑曜石">
             <span class="swatch swatch-obsidian" aria-hidden="true"></span>
-            <span class="hide-md">暗黑</span>
           </button>
         </div>
         <button type="button" class="island-fav" id="favorites-toggle" aria-pressed="false">
@@ -77,7 +75,7 @@
 
       <h1 class="hero-title reveal">
         用 <em>Blood</em> 写出的<br />
-        反常识开源杰作
+        开源杰作
       </h1>
 
       <p class="hero-lead reveal">
