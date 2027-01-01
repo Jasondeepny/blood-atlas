@@ -33,13 +33,13 @@ jobs:
 
       - name: Commit & push if changed
         run: |
-          if git diff --quiet data.js; then
-            echo "No changes in data.js"
+          if git diff --quiet data.js llms.txt; then
+            echo "No changes in data.js or llms.txt"
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data.js
-          git commit -m "chore(data): 定时更新 Blood 生态项目与 Star 数 ($(TZ=Asia/Shanghai date +%Y-%m-%d))"
+          git add data.js llms.txt
+          git commit -m "chore(data): 定时更新 Blood 生态项目、Star 与 llms.txt ($(TZ=Asia/Shanghai date +%Y-%m-%d))"
           git pull --rebase origin main
           git push origin main

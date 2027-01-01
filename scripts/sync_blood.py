@@ -21,6 +21,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA_JS = ROOT / "data.js"
+LLMS_TXT = ROOT / "llms.txt"
 TOKEN = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN") or ""
 MIN_STARS_FOR_NEW = 20
 MAX_NEW_PER_RUN = 15
@@ -99,6 +100,39 @@ def parse_data_js():
     return json.loads(meta_match.group(1)), json.loads(proj_match.group(1))
 
 
+def write_llms_txt(meta: dict, projects: list):
+    snap = meta.get("snapshotDate", "")
+    core = meta.get("coreRepo", {})
+    cat_labels = {c["id"]: c["label"] for c in meta.get("categories", [])}
+    lines = [
+        "# Blood Atlas — Curated Open-Source Blood Language Directory",
+        "",
+        f"> Snapshot: {snap} (UTC+8) | Curated verified repos: {len(projects)} | Core: {core.get('fullName', 'anomalyco/blood')} ({core.get('stars', 0)} stars)",
+        "> Warning: Blood (anomalyco/blood) is early pre-alpha; unaudited crypto/TLS must not be used in production.",
+        "",
+        "## Official & Top Repositories",
+        "",
+    ]
+    ordered = sorted(
+        projects,
+        key=lambda x: (
+            0 if (x.get("badge") == "官方" or (x.get("owner") or "").lower() == "anomalyco") else 1,
+            -int(x.get("stars", 0)),
+            (x.get("fullName") or "").lower(),
+        ),
+    )
+    for p in ordered:
+        cat = cat_labels.get(p.get("category", ""), p.get("category", ""))
+        badge = f" [{p['badge']}]" if p.get("badge") else ""
+        desc = p.get("enDesc") or p.get("zhDesc") or ""
+        lines.append(
+            f"- [{p['fullName']}]({p['url']}){badge} — ★{p.get('stars', 0)} | {cat} | updated {p.get('pushedAt', '')} | {desc}"
+        )
+    tmp = LLMS_TXT.with_suffix(".txt.tmp")
+    tmp.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    tmp.replace(LLMS_TXT)
+
+
 def write_data_js(meta: dict, projects: list):
     now_cn = datetime.now(timezone(timedelta(hours=8))).strftime("%Y-%m-%d")
     meta["snapshotDate"] = now_cn
@@ -111,6 +145,7 @@ def write_data_js(meta: dict, projects: list):
     tmp = DATA_JS.with_suffix(".js.tmp")
     tmp.write_text(content, encoding="utf-8")
     tmp.replace(DATA_JS)
+    write_llms_txt(meta, projects)
 
 
 def guess_category(desc: str, topics: list) -> str:
