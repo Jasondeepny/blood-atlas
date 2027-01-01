@@ -415,26 +415,6 @@ html[data-theme='obsidian'] .theme-thumb { transform: translateX(60px); }
 .swatch-wechat { background: #07c160; box-shadow: 0 0 0 1px rgba(7, 193, 96, 0.24); }
 .swatch-obsidian { background: #15151a; border: 1.5px solid rgba(255, 255, 255, 0.42); }
 
-.island-fav {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 7px 12px;
-  border-radius: 999px;
-  border: 1px solid var(--line);
-  background: var(--glass-solid);
-  color: var(--ink);
-  font-family: inherit;
-  font-size: 0.78rem;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.22s var(--ease-snap);
-}
-
-.island-fav:hover { border-color: var(--accent-ring); }
-.island-fav[aria-pressed='true'] { background: var(--accent); border-color: var(--accent); color: #ffffff; }
-.island-fav[aria-pressed='true'] svg { fill: currentColor; }
-
 /* Main Container */
 .shell {
   position: relative;
@@ -1182,25 +1162,6 @@ html[data-theme='obsidian'] .theme-thumb { transform: translateX(60px); }
 .card-meta { min-width: 0; }
 .card-repo { margin: 0; font-family: var(--font-mono); font-size: 0.68rem; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .card-title { margin: 1px 0 0; font-size: 1.02rem; font-weight: 600; letter-spacing: -0.015em; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
-.fav-btn {
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  border: 0;
-  background: transparent;
-  color: var(--ink-3);
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-  flex-shrink: 0;
-  transition: background 0.18s var(--ease-snap), color 0.18s var(--ease-snap), transform 0.18s var(--ease-snap);
-}
-
-.fav-btn:hover { background: var(--surface-tint); color: var(--ink); }
-.fav-btn:active { transform: scale(0.9); }
-.fav-btn.saved { color: var(--accent); }
-.fav-btn.saved svg { fill: currentColor; }
 
 .card-body { flex: 1; position: relative; }
 

@@ -1,7 +1,6 @@
 (function () {
   const META = window.BLOOD_META;
   const PROJECTS = window.BLOOD_PROJECTS;
-  const FAV_KEY = 'blood_atlas_favorites_v1';
   const THEME_KEY = 'blood_atlas_theme_v2';
   const LANG_KEY = 'blood_atlas_lang_v1';
 
@@ -368,27 +367,8 @@
     query: '',
     sort: 'stars',
     view: 'grid',
-    onlyFavs: false,
-    favorites: loadFavorites(),
     activeProject: null,
   };
-
-  function loadFavorites() {
-    try {
-      const parsed = JSON.parse(localStorage.getItem(FAV_KEY) || '[]');
-      return new Set(Array.isArray(parsed) ? parsed : []);
-    } catch {
-      return new Set();
-    }
-  }
-
-  function saveFavorites() {
-    try {
-      localStorage.setItem(FAV_KEY, JSON.stringify([...state.favorites]));
-    } catch {
-      // ignore storage errors
-    }
-  }
 
   const fmtNum = (n) => Number(n || 0).toLocaleString('en-US');
   const fmtShort = (n) => (n >= 1000 ? (n / 1000).toFixed(1).replace(/\.0$/, '') + 'k' : String(n));
@@ -413,8 +393,6 @@
   const elStatActive = document.getElementById('stat-active');
   const elDirEyebrow = document.getElementById('dir-eyebrow');
   const elSpotlightSub = document.getElementById('spotlight-sub');
-  const elFavToggle = document.getElementById('favorites-toggle');
-  const elFavCount = document.getElementById('fav-count');
   const elShowcaseRail = document.getElementById('showcase-rail');
   const elRailPrev = document.getElementById('rail-prev');
   const elRailNext = document.getElementById('rail-next');
@@ -424,7 +402,6 @@
   const elSortSelect = document.getElementById('sort-select');
   const elCatalog = document.getElementById('catalog');
   const elResultsSummary = document.getElementById('results-summary');
-  const elDockFavChip = document.getElementById('dock-fav-chip');
   const elResetBtn = document.getElementById('reset-filters');
   const elEmpty = document.getElementById('empty-state');
   const elEmptyTitle = document.getElementById('empty-title');
@@ -458,7 +435,6 @@
   const elCopyClone = document.getElementById('copy-clone');
   const elDrawerGithub = document.getElementById('drawer-github');
   const elDrawerHomepage = document.getElementById('drawer-homepage');
-  const elDrawerFavBtn = document.getElementById('drawer-fav-btn');
 
   const islandWrap = document.querySelector('.island-wrap');
   const directorySection = document.getElementById('directory');
@@ -577,7 +553,6 @@
   function getFiltered() {
     const q = state.query.trim().toLowerCase();
     const list = PROJECTS.filter((p) => {
-      if (state.onlyFavs && !state.favorites.has(p.id)) return false;
       if (state.category === '__x__' && p.badge !== '热帖') return false;
       if (state.category !== 'all' && state.category !== '__x__' && p.category !== state.category) return false;
       return !q || p._search.includes(q);
@@ -595,8 +570,6 @@
     return list;
   }
 
-  const bookmarkSvg = () => `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>`;
-
   function badgeHtml(p) {
     const tr = T();
     const arr = [];
@@ -612,33 +585,22 @@
   function renderCatalog() {
     const tr = T();
     const list = getFiltered();
-    elFavCount.textContent = String(state.favorites.size);
-    elFavToggle.setAttribute('aria-pressed', String(state.onlyFavs));
 
-    const hasFilter = state.category !== 'all' || state.query.trim() !== '' || state.onlyFavs;
-    if (elDockFavChip) elDockFavChip.hidden = !state.onlyFavs;
+    const hasFilter = state.category !== 'all' || state.query.trim() !== '';
     elResetBtn.hidden = !hasFilter;
-    elResultsSummary.textContent = state.onlyFavs
-      ? tr.resultsFav(list.length)
-      : tr.resultsAll(list.length, PROJECTS.length);
+    elResultsSummary.textContent = tr.resultsAll(list.length, PROJECTS.length);
 
     elCatalog.classList.toggle('is-list', state.view === 'list');
     if (list.length === 0) {
       elCatalog.innerHTML = '';
-      if (state.onlyFavs && state.favorites.size === 0) {
-        elEmptyTitle.textContent = tr.emptyFavTitle;
-        elEmptyDesc.textContent = tr.emptyFavDesc;
-      } else {
-        elEmptyTitle.textContent = tr.emptySearchTitle;
-        elEmptyDesc.textContent = tr.emptySearchDesc;
-      }
+      elEmptyTitle.textContent = tr.emptySearchTitle;
+      elEmptyDesc.textContent = tr.emptySearchDesc;
       elEmpty.hidden = false;
       return;
     }
     elEmpty.hidden = true;
 
     elCatalog.innerHTML = list.map((p) => {
-      const saved = state.favorites.has(p.id);
       const av = avatarUrl(p.avatar, 64);
       const title = projTitle(p);
       return `
@@ -651,13 +613,6 @@
                 <h3 class="card-title">${esc(title)}</h3>
               </div>
             </div>
-            <button
-              type="button"
-              class="fav-btn ${saved ? 'saved' : ''}"
-              data-fav-id="${esc(p.id)}"
-              aria-label="${esc(saved ? tr.favRemove : tr.favAdd)} ${esc(title)}"
-              aria-pressed="${saved}"
-            >${bookmarkSvg()}</button>
           </div>
           <div class="card-body">
             <p class="card-desc">${esc(projDesc(p))}</p>
@@ -748,7 +703,6 @@
       elDrawerHomepage.removeAttribute('href');
       elDrawerHomepage.hidden = true;
     }
-    syncDrawerFav();
   }
 
   function openDrawer(id) {
@@ -769,12 +723,6 @@
     elDrawerClose.focus();
   }
 
-  function syncDrawerFav() {
-    if (!state.activeProject) return;
-    const tr = T();
-    elDrawerFavBtn.textContent = state.favorites.has(state.activeProject.id) ? tr.favRemove : tr.favAdd;
-  }
-
   function closeDrawer() {
     state.activeProject = null;
     elBackdrop.hidden = true;
@@ -784,24 +732,6 @@
     if (typeof syncNavVisibility === 'function') syncNavVisibility();
     if (lastFocusedEl && lastFocusedEl.isConnected) lastFocusedEl.focus({ preventScroll: true });
     lastFocusedEl = null;
-  }
-
-  function toggleFavorite(id) {
-    const added = !state.favorites.has(id);
-    if (added) state.favorites.add(id);
-    else state.favorites.delete(id);
-    saveFavorites();
-    elFavCount.textContent = String(state.favorites.size);
-    syncDrawerFav();
-
-    if (state.onlyFavs) {
-      renderCatalog();
-    } else {
-      document.querySelectorAll(`[data-fav-id="${CSS.escape(id)}"]`).forEach((btn) => {
-        btn.classList.toggle('saved', added);
-        btn.setAttribute('aria-pressed', String(added));
-      });
-    }
   }
 
   function setLanguage(lang) {
@@ -867,7 +797,6 @@
   function resetAll() {
     state.category = 'all';
     state.query = '';
-    state.onlyFavs = false;
     elSearchInput.value = '';
     updateCategoryActive();
     renderCatalog();
@@ -973,7 +902,6 @@
     if (!row) return;
     state.category = row.dataset.jumpCat;
     state.query = '';
-    state.onlyFavs = false;
     elSearchInput.value = '';
     updateCategoryActive();
     renderCatalog();
@@ -1015,20 +943,6 @@
     });
   });
 
-  elFavToggle.addEventListener('click', () => {
-    state.onlyFavs = !state.onlyFavs;
-    renderCatalog();
-    suppressNavHideUntil = Date.now() + 700;
-    directorySection.scrollIntoView({ behavior: 'smooth' });
-  });
-
-  if (elDockFavChip) {
-    elDockFavChip.addEventListener('click', () => {
-      state.onlyFavs = false;
-      renderCatalog();
-    });
-  }
-
   elResetBtn.addEventListener('click', resetAll);
   elEmptyReset.addEventListener('click', resetAll);
 
@@ -1052,12 +966,6 @@
   });
 
   document.addEventListener('click', (e) => {
-    const favBtn = e.target.closest('[data-fav-id]');
-    if (favBtn) {
-      e.stopPropagation();
-      toggleFavorite(favBtn.dataset.favId);
-      return;
-    }
     if (e.target.closest('#cmd-results')) return;
     const openEl = e.target.closest('[data-open-id]');
     if (openEl) openDrawer(openEl.dataset.openId);
@@ -1065,9 +973,6 @@
 
   elDrawerClose.addEventListener('click', closeDrawer);
   elBackdrop.addEventListener('click', closeDrawer);
-  elDrawerFavBtn.addEventListener('click', () => {
-    if (state.activeProject) toggleFavorite(state.activeProject.id);
-  });
 
   elCopyClone.addEventListener('click', async () => {
     const tr = T();
