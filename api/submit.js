@@ -418,7 +418,9 @@ module.exports = async function handler(req, res) {
     '',
     `https://github.com/${canon}`,
     '',
-    '_Submitted directly from Blood Atlas web form. Category & metadata are detected automatically._',
+    '### Source',
+    '',
+    'Submitted directly from Blood Atlas web form (auto-verified & categorized).',
   ].join('\n');
 
   if (isDryRun) {

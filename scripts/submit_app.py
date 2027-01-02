@@ -75,8 +75,10 @@ def parse_issue_form(body: str) -> dict:
                 return v
         return ""
 
+    repo_section = pick("github repository url", "repository", "repo")
+    first_line = next((ln.strip() for ln in repo_section.splitlines() if ln.strip()), "")
     return {
-        "repo_raw": clean_field(pick("github repository url", "repository", "repo"), max_len=300),
+        "repo_raw": clean_field(first_line, max_len=300),
     }
 
 
