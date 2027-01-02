@@ -2,8 +2,8 @@ name: Sync Blood Projects (Every 2h)
 
 on:
   schedule:
-    # 每 2 小时自动同步一次 X.com 热门帖与 GitHub Star（UTC 0,2,4,...,22 = UTC+8 偶数整点）
-    - cron: '0 */2 * * *'
+    # 每 2 小时错峰自动同步一次 X.com 热门帖与 GitHub Star（UTC 偶数时 17 分 = UTC+8 偶数时 17 分，避开整点高峰拥堵）
+    - cron: '17 */2 * * *'
   workflow_dispatch:
 
 permissions:
