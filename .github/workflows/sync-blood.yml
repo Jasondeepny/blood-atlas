@@ -2,8 +2,9 @@ name: Sync Blood Projects (Every 2h)
 
 on:
   schedule:
-    # 每 2 小时错峰自动同步一次 X.com 热门帖与 GitHub Star（UTC 偶数时 17 分 = UTC+8 偶数时 17 分，避开整点高峰拥堵）
-    - cron: '17 */2 * * *'
+    # 主调度由 Cloudflare Worker (workers/sync-trigger) 每 2 小时准点触发 workflow_dispatch；
+    # 保留每天 1 次原生 schedule 作为低频兜底（UTC 04:37 = UTC+8 12:37）
+    - cron: '37 4 * * *'
   workflow_dispatch:
 
 permissions:

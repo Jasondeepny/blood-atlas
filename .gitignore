@@ -4,3 +4,6 @@ node_modules/
 __pycache__/
 *.pyc
 .vercel
+.wrangler/
+.dev.vars
+.dev.vars.*

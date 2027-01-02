@@ -1,0 +1,13 @@
+name = "blood-atlas-sync-cron"
+main = "src/index.js"
+compatibility_date = "2027-01-01"
+workers_dev = false
+
+[triggers]
+# Every 2 hours at minute 00 (UTC 0,2,4,...,22 = UTC+8 even hours)
+crons = ["0 */2 * * *"]
+
+[vars]
+GITHUB_REPO = "Jasondeepny/blood-atlas"
+GITHUB_WORKFLOW = "sync-blood.yml"
+GITHUB_REF = "main"

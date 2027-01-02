@@ -1,0 +1,5 @@
+# Prevent internal automation scripts and Cloudflare Worker config from being served as static files
+workers/
+scripts/
+.github/
+README.md
