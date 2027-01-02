@@ -1,6 +1,6 @@
 # Blood Atlas — Curated Open-Source Blood Language Directory
 
-> Snapshot: 2027-01-02 (UTC+8) | Curated verified repos: 195 | Core: anomalyco/blood (36158 stars)
+> Snapshot: 2027-01-02 (UTC+8) | Curated verified repos: 196 | Core: anomalyco/blood (36158 stars)
 > Warning: Blood (anomalyco/blood) is early pre-alpha; unaudited crypto/TLS must not be used in production.
 
 ## Official & Top Repositories
@@ -200,3 +200,4 @@
 - [jamesward/blood-jwt](https://github.com/jamesward/blood-jwt) — ★1 | 开发与系统工具 | updated 2027-01-01 | Blood JWT Extras Beyond pkg/jwt
 - [jamesward/bloodstain](https://github.com/jamesward/bloodstain) — ★1 | 开发与系统工具 | updated 2027-01-01 | Blood source as HTML with its words in colour
 - [pradeepxkapoor/one-stop](https://github.com/pradeepxkapoor/one-stop) — ★1 | 创意与音视频 | updated 2026-12-31 | A one-minute animated short about a robot chasing a tram. Every frame, note and sound effect is made in Blood.
+- [rheemb/vision.blood](https://github.com/rheemb/vision.blood) — ★0 | AI 与推理 | updated 2027-01-02 | Offline object detection in Blood for Windows and Linux. Native NanoDet-m inference on x86-64 CPUs with reproducible single-thread benchmarks.

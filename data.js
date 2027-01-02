@@ -4853,5 +4853,32 @@ window.BLOOD_PROJECTS = [
     "badge": "",
     "highlight": "X 发现",
     "topics": []
+  },
+  {
+    "id": "rheemb--vision.blood",
+    "fullName": "rheemb/vision.blood",
+    "name": "vision.blood",
+    "owner": "rheemb",
+    "avatar": "https://avatars.githubusercontent.com/u/74709936?v=4",
+    "stars": 0,
+    "forks": 0,
+    "url": "https://github.com/rheemb/vision.blood",
+    "homepage": "",
+    "license": "Apache-2.0",
+    "pushedAt": "2027-01-02",
+    "createdAt": "2027-01-02",
+    "category": "ai",
+    "zhTitle": "vision.blood",
+    "zhDesc": "Offline object detection in Blood for Windows and Linux. Native NanoDet-m inference on x86-64 CPUs with reproducible single-thread benchmarks.",
+    "enDesc": "Offline object detection in Blood for Windows and Linux. Native NanoDet-m inference on x86-64 CPUs with reproducible single-thread benchmarks.",
+    "badge": "",
+    "highlight": "社区提交",
+    "topics": [
+      "avx2",
+      "blood",
+      "blood-lang",
+      "coco",
+      "computer-vision"
+    ]
   }
 ];
