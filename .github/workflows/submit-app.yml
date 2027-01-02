@@ -43,8 +43,8 @@ jobs:
           REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          EXISTING_ID=$(gh api --paginate --slurp "repos/${REPO}/issues/${ISSUE_NUMBER}/comments" \
-            --jq '[.[][] | select(.user.login == "github-actions[bot]" and ((.body // "") | contains("<!-- blood-atlas-precheck -->")))][0].id // empty')
+          EXISTING_ID=$(gh api --paginate "repos/${REPO}/issues/${ISSUE_NUMBER}/comments" \
+            --jq '.[] | select(.user.login == "github-actions[bot]" and ((.body // "") | contains("<!-- blood-atlas-precheck -->"))) | .id' | head -n 1 || true)
           if [ -n "${EXISTING_ID}" ]; then
             gh api -X PATCH "repos/${REPO}/issues/comments/${EXISTING_ID}" -F body=@/tmp/precheck-comment.md >/dev/null
           else

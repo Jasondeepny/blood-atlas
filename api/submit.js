@@ -57,10 +57,12 @@ const ALLOWED_ORIGINS = new Set([
 const MAX_OPEN_SUBMISSIONS = 25;
 const MAX_SUBMISSIONS_PER_HOUR = 10;
 
-// Soft per-IP rate limiter on warm serverless instances (5 submits / 10 min)
+// Soft per-IP rate limiter & short slug dedupe cache on warm instances
 const ipHits = new Map();
+const recentSlugs = new Map();
 const RATE_WINDOW_MS = 10 * 60 * 1000;
 const RATE_MAX = 5;
+const SLUG_DEDUPE_MS = 2 * 60 * 1000;
 
 function escapeRegex(str) {
   return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -335,13 +337,21 @@ module.exports = async function handler(req, res) {
     return sendJson(res, 409, { ok: false, code: 'already_listed', message: `"${canon}" is already featured as a core repository.` });
   }
 
-  // 2. Duplicate check against bundled data.js
+  // 2. Duplicate check against bundled data.js & recent warm submissions
   const { set, ids } = loadExistingRepos();
   if (set.has(canonLow) || ids.has(entryId)) {
     return sendJson(res, 409, {
       ok: false,
       code: 'already_listed',
       message: `"${canon}" is already listed in Blood Atlas.`,
+    });
+  }
+  const recentIssueNum = recentSlugs.get(canonLow);
+  if (recentIssueNum && Date.now() - recentIssueNum.ts < SLUG_DEDUPE_MS) {
+    return sendJson(res, 409, {
+      ok: false,
+      code: 'already_pending',
+      message: `"${canon}" is already in the review queue (#${recentIssueNum.num}).`,
     });
   }
 
@@ -444,6 +454,7 @@ module.exports = async function handler(req, res) {
     });
   }
 
+  recentSlugs.set(canonLow, { num: createResp.data.number, ts: Date.now() });
   return sendJson(res, 201, {
     ok: true,
     issueNumber: createResp.data.number,
