@@ -1,9 +1,9 @@
-name: Sync Blood Projects Daily
+name: Sync Blood Projects (Every 2h)
 
 on:
   schedule:
-    # 每天北京时间 20:00 (UTC 12:00) 自动抓取并更新 Star
-    - cron: '0 12 * * *'
+    # 每 2 小时自动同步一次 X.com 热门帖与 GitHub Star（UTC 0,2,4,...,22 = UTC+8 偶数整点）
+    - cron: '0 */2 * * *'
   workflow_dispatch:
 
 permissions:
@@ -26,9 +26,21 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Sync GitHub Blood repositories & stars
+      - name: Install webx (pinned v0.1.1 with SHA-256 verification)
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          curl -fsSL -o /tmp/webx-linux-amd64 \
+            "https://github.com/what1f/ls-skills/releases/download/webx-v0.1.1/webx-linux-amd64"
+          echo "0588dba5a09e00f715ac3e071880d299265a7e2fc55d84036bc0e92d676fe9fb  /tmp/webx-linux-amd64" | sha256sum -c -
+          chmod +x /tmp/webx-linux-amd64
+          sudo mv /tmp/webx-linux-amd64 /usr/local/bin/webx
+          webx version
+
+      - name: Sync X.com & GitHub Blood repositories
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          WEBX_BIN: /usr/local/bin/webx
         run: python3 scripts/sync_blood.py
 
       - name: Commit & push if changed
@@ -40,6 +52,6 @@ jobs:
           git config user.name "Jasondeepny"
           git config user.email "37728137+Jasondeepny@users.noreply.github.com"
           git add data.js llms.txt
-          git commit -m "chore(data): 定时更新 Blood 生态项目、Star 与 llms.txt ($(TZ=Asia/Shanghai date +%Y-%m-%d))"
+          git commit -m "chore(data): 定时同步 X.com 与 GitHub Blood 生态数据 ($(TZ=Asia/Shanghai date '+%Y-%m-%d %H:%M'))"
           git pull --rebase origin main
           git push origin main
