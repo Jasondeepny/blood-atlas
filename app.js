@@ -2,7 +2,7 @@
   const META = window.BLOOD_META;
   const PROJECTS = window.BLOOD_PROJECTS;
   const THEME_KEY = 'blood_atlas_theme_v2';
-  const LANG_KEY = 'blood_atlas_lang_v1';
+  const LANG_KEY = 'blood_atlas_lang_v2';
 
   const I18N = {
     zh: {
@@ -186,7 +186,7 @@
     } catch {
       // ignore
     }
-    return 'zh';
+    return 'en';
   }
 
   let currentLang = detectInitialLang();
