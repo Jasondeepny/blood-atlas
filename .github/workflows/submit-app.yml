@@ -111,6 +111,8 @@ jobs:
             git commit -m "feat(data): 审核收录社区提交项目 ${SLUG} (#${ISSUE_NUMBER})"
             git pull --rebase origin main
             git push origin main
+            sleep 15
+            python3 scripts/sync_blood.py --ping-indexnow || true
           fi
           gh label create "published" --repo "${REPO}" --color "10b981" --description "Published to Blood Atlas" 2>/dev/null || true
           gh issue comment "${ISSUE_NUMBER}" --repo "${REPO}" --body-file /tmp/approve-comment.md

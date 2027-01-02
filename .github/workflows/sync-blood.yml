@@ -55,3 +55,5 @@ jobs:
           git commit -m "chore(data): 定时同步 X.com 与 GitHub Blood 生态数据 ($(TZ=Asia/Shanghai date '+%Y-%m-%d %H:%M'))"
           git pull --rebase origin main
           git push origin main
+          sleep 15
+          python3 scripts/sync_blood.py --ping-indexnow || true

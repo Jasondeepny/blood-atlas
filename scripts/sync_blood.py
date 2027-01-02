@@ -32,6 +32,8 @@ LLMS_TXT = ROOT / "llms.txt"
 SITEMAP_XML = ROOT / "sitemap.xml"
 INDEX_HTML = ROOT / "index.html"
 SITE_URL = "https://bloodx.markertoown.com"
+INDEXNOW_HOST = "bloodx.markertoown.com"
+INDEXNOW_KEY = "2fb92ae3ffb006c7b2c8e41817feef14"
 TOKEN = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN") or ""
 WEBX_BIN = os.environ.get("WEBX_BIN") or shutil.which("webx") or ""
 
@@ -683,7 +685,49 @@ def build_project_entry(r: dict, *, from_x: bool = False, x_viral: bool = False)
     }
 
 
+def ping_indexnow() -> int:
+    """Notify IndexNow (Bing, DuckDuckGo, Yandex, ChatGPT search) of updated canonical URLs."""
+    key_file = ROOT / f"{INDEXNOW_KEY}.txt"
+    if not key_file.exists():
+        print(f"[WARN] IndexNow key file missing: {key_file.name}", file=sys.stderr)
+        return 1
+    payload = json.dumps(
+        {
+            "host": INDEXNOW_HOST,
+            "key": INDEXNOW_KEY,
+            "keyLocation": f"{SITE_URL}/{INDEXNOW_KEY}.txt",
+            "urlList": [f"{SITE_URL}/", f"{SITE_URL}/llms.txt"],
+        }
+    ).encode("utf-8")
+    req = urllib.request.Request(
+        "https://api.indexnow.org/indexnow",
+        data=payload,
+        headers={
+            "Content-Type": "application/json; charset=utf-8",
+            "User-Agent": "blood-atlas-sync/1.0",
+        },
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            print(f"[IndexNow] Submitted 2 URLs -> HTTP {resp.status}")
+            return 0
+    except urllib.error.HTTPError as e:
+        body = ""
+        try:
+            body = e.read().decode("utf-8", "ignore")[:200]
+        except Exception:
+            pass
+        print(f"[WARN] IndexNow HTTP {e.code}: {body}", file=sys.stderr)
+        return 1
+    except Exception as e:
+        print(f"[WARN] IndexNow request failed: {e}", file=sys.stderr)
+        return 1
+
+
 def main() -> int:
+    if "--ping-indexnow" in sys.argv[1:]:
+        return ping_indexnow()
     dry_run = "--dry-run" in sys.argv[1:]
     seo_only = "--seo-only" in sys.argv[1:]
     meta, projects = parse_data_js()
