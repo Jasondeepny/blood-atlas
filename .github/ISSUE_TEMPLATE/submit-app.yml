@@ -1,0 +1,19 @@
+name: Submit a Blood App
+description: Submit an open-source Blood project for Blood Atlas (auto-verified & categorized, published upon approval).
+title: "[Submit] "
+labels: ["submission"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for contributing to **Blood Atlas** (`https://bloodx.markertoown.com`)!
+        Just paste your public GitHub repository URL below — category, description, and stars are detected automatically.
+
+  - type: input
+    id: repo_url
+    attributes:
+      label: GitHub Repository URL
+      description: Public GitHub repository URL (non-fork, non-archived).
+      placeholder: https://github.com/owner/repo
+    validations:
+      required: true

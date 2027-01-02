@@ -1,0 +1,132 @@
+name: Community App Submission
+
+on:
+  issues:
+    types: [opened, edited, labeled]
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  precheck:
+    if: >-
+      github.event.issue.state == 'open' &&
+      (github.event.action == 'opened' || github.event.action == 'edited') &&
+      contains(github.event.issue.labels.*.name, 'submission') &&
+      !contains(github.event.issue.labels.*.name, 'approved') &&
+      !contains(github.event.issue.labels.*.name, 'published')
+    concurrency:
+      group: precheck-issue-${{ github.event.issue.number }}
+      cancel-in-progress: true
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Run submission pre-check
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISSUE_BODY: ${{ github.event.issue.body }}
+        run: python3 scripts/submit_app.py --mode precheck --comment-out /tmp/precheck-comment.md
+
+      - name: Post or update pre-check comment
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          EXISTING_ID=$(gh api --paginate --slurp "repos/${REPO}/issues/${ISSUE_NUMBER}/comments" \
+            --jq '[.[][] | select(.user.login == "github-actions[bot]" and ((.body // "") | contains("<!-- blood-atlas-precheck -->")))][0].id // empty')
+          if [ -n "${EXISTING_ID}" ]; then
+            gh api -X PATCH "repos/${REPO}/issues/comments/${EXISTING_ID}" -F body=@/tmp/precheck-comment.md >/dev/null
+          else
+            gh issue comment "${ISSUE_NUMBER}" --repo "${REPO}" --body-file /tmp/precheck-comment.md
+          fi
+
+  approve:
+    if: >-
+      github.event.issue.state == 'open' &&
+      github.event.action == 'labeled' &&
+      github.event.label.name == 'approved' &&
+      contains(github.event.issue.labels.*.name, 'submission') &&
+      !contains(github.event.issue.labels.*.name, 'published')
+    concurrency:
+      group: sync-blood-atlas
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify maintainer permission
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          ACTOR: ${{ github.event.sender.login }}
+        run: |
+          set -euo pipefail
+          PERM=$(gh api "repos/${REPO}/collaborators/${ACTOR}/permission" --jq '.permission')
+          echo "Actor ${ACTOR} permission: ${PERM}"
+          if [ "${PERM}" != "admin" ] && [ "${PERM}" != "maintain" ] && [ "${PERM}" != "write" ]; then
+            echo "Unauthorized label actor: ${ACTOR} (${PERM})" >&2
+            exit 1
+          fi
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Validate & add submitted repo to data.js
+        id: publish
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISSUE_BODY: ${{ github.event.issue.body }}
+          ISSUE_LABELS: ${{ join(github.event.issue.labels.*.name, ',') }}
+        run: python3 scripts/submit_app.py --mode approve --comment-out /tmp/approve-comment.md --json-out /tmp/approve-summary.json
+
+      - name: Commit, push & close issue on success
+        if: steps.publish.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          if ! git diff --quiet data.js llms.txt; then
+            SLUG=$(python3 -c 'import json; print(json.load(open("/tmp/approve-summary.json")).get("slug",""))')
+            git config user.name "Jasondeepny"
+            git config user.email "37728137+Jasondeepny@users.noreply.github.com"
+            git add data.js llms.txt
+            git commit -m "feat(data): 审核收录社区提交项目 ${SLUG} (#${ISSUE_NUMBER})"
+            git pull --rebase origin main
+            git push origin main
+          fi
+          gh label create "published" --repo "${REPO}" --color "10b981" --description "Published to Blood Atlas" 2>/dev/null || true
+          gh issue comment "${ISSUE_NUMBER}" --repo "${REPO}" --body-file /tmp/approve-comment.md
+          gh issue edit "${ISSUE_NUMBER}" --repo "${REPO}" --add-label "published"
+          gh issue close "${ISSUE_NUMBER}" --repo "${REPO}" --reason completed
+
+      - name: Report error & remove approved label on failure
+        if: steps.publish.outcome != 'success'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          if [ -f /tmp/approve-comment.md ]; then
+            gh issue comment "${ISSUE_NUMBER}" --repo "${REPO}" --body-file /tmp/approve-comment.md
+          fi
+          gh issue edit "${ISSUE_NUMBER}" --repo "${REPO}" --remove-label "approved" || true
+          exit 1

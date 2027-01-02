@@ -66,7 +66,7 @@
       </button>
 
       <div class="island-actions">
-        <button type="button" class="lang-btn mono-num" id="lang-toggle" title="Switch Language / 切换中英文" aria-label="Switch language">中</button>
+        <button type="button" class="lang-btn mono-num" id="lang-toggle" title="Switch Language / 切换中英文" aria-label="Switch language">ZH</button>
 
         <div class="theme-switcher" role="group" aria-label="切换主题风格">
           <span class="theme-thumb" aria-hidden="true"></span>
@@ -105,7 +105,7 @@
       <p class="hero-lead reveal" id="hero-lead">
         Over <strong id="hero-total-repos">6,000+</strong> public repositories since late 2026.
         From a 34 KB WASM DOOM port to a zero-Chromium browser, 1.2 MB remote desktop, and 11 MB Grafana —
-        <strong id="hero-project-count">175 verified repos</strong>, synced every 2 hours from X &amp; GitHub.
+        <strong id="hero-project-count">195 verified repos</strong>, auto-synced every 2 hours.
       </p>
 
       <!-- Compact Glass Telemetry Ribbon -->
@@ -189,7 +189,16 @@
           <span class="eyebrow-micro" id="dir-eyebrow">FULL ARCHIVE · 175 REPOS</span>
           <h2 id="dir-heading" class="section-title" data-i18n="dirTitle">全域应用图鉴</h2>
         </div>
-        <span class="results-pill mono-num" id="results-summary">显示 175 / 175</span>
+        <div class="dir-bar-right">
+          <span class="results-pill mono-num" id="results-summary">显示 175 / 175</span>
+          <button type="button" class="submit-pill" id="submit-app-btn">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            <span data-i18n="submitApp">Submit App</span>
+          </button>
+        </div>
       </div>
 
       <!-- Sticky Frosted Glass Control Dock -->
@@ -305,6 +314,51 @@
       <kbd class="cmd-kbd">ESC</kbd>
     </div>
     <div class="cmd-results" id="cmd-results"></div>
+  </div>
+
+  <!-- In-Page Liquid Glass Submit App Modal -->
+  <div class="modal-backdrop" id="submit-backdrop" hidden></div>
+  <div class="submit-dialog glass-pane" id="submit-dialog" role="dialog" aria-modal="true" aria-labelledby="submit-modal-title" hidden>
+    <div class="submit-head">
+      <div>
+        <h2 class="submit-title" id="submit-modal-title" data-i18n="submitModalTitle">Submit a Blood App</h2>
+        <p class="submit-sub" data-i18n="submitModalSub">Verified automatically · Published once approved</p>
+      </div>
+      <button type="button" class="drawer-close" id="submit-close" aria-label="Close">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+
+    <form id="submit-form" class="submit-form" novalidate>
+      <div class="field-group">
+        <label class="field-label" for="submit-repo-url" data-i18n="submitRepoLbl">GitHub Repository URL</label>
+        <input
+          type="url"
+          id="submit-repo-url"
+          name="repoUrl"
+          class="field-input mono-num"
+          placeholder="https://github.com/owner/repo"
+          aria-describedby="submit-repo-hint"
+          autocomplete="off"
+          required
+        />
+        <p class="field-hint" id="submit-repo-hint" data-i18n="submitRepoHint">Category &amp; metadata are detected automatically from GitHub.</p>
+      </div>
+
+      <input type="text" name="hp_fax_code" id="submit-honeypot" class="hp-field" tabindex="-1" autocomplete="new-password" data-1p-ignore data-lpignore="true" aria-hidden="true" />
+
+      <div class="submit-feedback" id="submit-feedback" role="status" aria-live="polite" hidden></div>
+
+      <div class="submit-actions">
+        <button type="button" class="btn-glass-ghost" id="submit-cancel" data-i18n="submitCancel">Cancel</button>
+        <button type="submit" class="btn-glass-primary submit-go" id="submit-submit">
+          <span id="submit-submit-label" data-i18n="submitSend">Submit for Review</span>
+        </button>
+      </div>
+    </form>
   </div>
 
   <!-- Slide-over Liquid Glass Detail Drawer -->

@@ -912,6 +912,13 @@ html[data-theme='obsidian'] .theme-thumb { transform: translateX(60px); }
 .bar-num { font-size: 0.74rem; color: var(--ink-2); text-align: right; }
 
 /* Sticky Frosted Glass Control Dock */
+.dir-bar-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
 .results-pill {
   padding: 5px 12px;
   border-radius: 999px;
@@ -919,6 +926,49 @@ html[data-theme='obsidian'] .theme-thumb { transform: translateX(60px); }
   background: var(--glass-bg);
   font-size: 0.75rem;
   color: var(--ink-2);
+}
+
+.submit-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--accent-ring);
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  font-family: inherit;
+  font-size: 0.76rem;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.2s var(--ease-snap), border-color 0.2s var(--ease-snap), color 0.2s var(--ease-snap), transform 0.18s var(--ease-snap);
+}
+
+.submit-pill:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+  transform: translateY(-1px);
+}
+
+.submit-pill:active {
+  transform: scale(0.96);
+}
+
+.submit-pill:focus-visible {
+  outline: 2px solid var(--accent-ring);
+  outline-offset: 2px;
+}
+
+[data-theme="wechat"] .submit-pill {
+  color: #046c35;
+}
+
+[data-theme="wechat"] .submit-pill:hover {
+  background: #046c35;
+  border-color: #046c35;
+  color: #ffffff;
 }
 
 .control-dock {
@@ -1372,10 +1422,161 @@ html[data-theme='obsidian'] .theme-thumb { transform: translateX(60px); }
   outline: none;
 }
 
+.cmd-item-link {
+  text-decoration: none;
+}
+
 .cmd-item-main { min-width: 0; }
 .cmd-item-title { display: block; font-size: 0.88rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cmd-item-sub { display: block; font-size: 0.74rem; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cmd-item-meta { font-family: var(--font-mono); font-size: 0.74rem; color: var(--ink-2); flex-shrink: 0; }
+
+/* In-Page Liquid Glass Submit App Modal */
+.submit-dialog {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 56;
+  width: min(500px, calc(100vw - 28px));
+  max-height: calc(100vh - 36px);
+  overflow-y: auto;
+  border-radius: 26px;
+  background: var(--glass-solid);
+  backdrop-filter: blur(28px) saturate(165%);
+  -webkit-backdrop-filter: blur(28px) saturate(165%);
+  animation: modalIn 0.24s var(--ease-snap);
+}
+
+@keyframes modalIn {
+  from { opacity: 0; transform: translate(-50%, -48%) scale(0.97); }
+  to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+
+.submit-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 20px 22px 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.submit-title {
+  margin: 0 0 4px;
+  font-size: 1.18rem;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.submit-sub {
+  margin: 0;
+  font-size: 0.77rem;
+  color: var(--ink-2);
+}
+
+.submit-form {
+  padding: 18px 22px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field-label {
+  font-size: 0.76rem;
+  font-weight: 500;
+  color: var(--ink-2);
+}
+
+.field-input {
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--surface-input);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 0.86rem;
+  outline: none;
+  transition: border-color 0.2s var(--ease-snap), box-shadow 0.2s var(--ease-snap);
+}
+
+.field-input.mono-num {
+  font-family: var(--font-mono);
+}
+
+.field-hint {
+  margin: 2px 0 0;
+  font-size: 0.74rem;
+  color: var(--ink-2);
+}
+
+.field-input::placeholder {
+  color: var(--ink-3);
+}
+
+.field-input:focus {
+  border-color: var(--accent-ring);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.hp-field {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.submit-feedback[hidden] {
+  display: none;
+}
+
+.submit-feedback {
+  padding: 11px 14px;
+  border-radius: 14px;
+  font-size: 0.81rem;
+  line-height: 1.5;
+  border: 1px solid var(--line);
+}
+
+.submit-feedback.is-error {
+  background: rgba(217, 28, 52, 0.11);
+  border-color: rgba(217, 28, 52, 0.34);
+  color: var(--accent-ink);
+}
+
+.submit-feedback.is-success {
+  background: rgba(16, 185, 129, 0.12);
+  border-color: rgba(16, 185, 129, 0.36);
+  color: #10b981;
+}
+
+[data-theme="apple"] .submit-feedback.is-success,
+[data-theme="wechat"] .submit-feedback.is-success {
+  color: #046c35;
+}
+
+.submit-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.submit-go:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
 
 /* Slide-over Glass Drawer */
 .drawer-backdrop {
@@ -1690,7 +1891,7 @@ html[data-theme='obsidian'] .theme-thumb { transform: translateX(60px); }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .drawer, .cmd-dialog { animation: none !important; }
+  .drawer, .cmd-dialog, .submit-dialog { animation: none !important; }
   .reveal, .js-reveal .reveal, .island-wrap, .theme-thumb, .swatch, .card, .rail-card {
     transition: none !important;
     opacity: 1 !important;

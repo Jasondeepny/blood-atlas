@@ -15,7 +15,7 @@
       searchPlaceholder: '搜索项目名、作者、平台或能力（DOOM、Metal、Wasm、MCP、Grafana…）',
       heroTitleHtml: '用 <em>Blood</em> 写出的开源杰作',
       heroLeadHtml: (total, count) =>
-        `自 2026 年底开源以来，公开仓库已突破 <strong>${total}</strong>。从 34 KB WASM 版 DOOM 到无 Chromium 浏览器、1.2 MB 远程桌面与 11 MB Grafana——收录 <strong>${count} 个已核验的真实仓库</strong>，每 2 小时自动同步 GitHub 与 X 热门。`,
+        `自 2026 年底开源以来，公开仓库已突破 <strong>${total}</strong>。从 34 KB WASM 版 DOOM 到无 Chromium 浏览器、1.2 MB 远程桌面与 11 MB Grafana——收录 <strong>${count} 个已核验的真实仓库</strong>，每 2 小时自动同步最新热门。`,
       snapshotLabel: (d) => `GITHUB × X 生态图鉴 · ${d} 快照`,
       kpiCurated: '已核验项目',
       kpiStars: '精选累计 Stars',
@@ -30,6 +30,20 @@
       legendWarm: '近期更新',
       legendCool: '稳定留档',
       dirTitle: '全域应用图鉴',
+      submitApp: '提交项目',
+      cmdSubmitTitle: '提交你的 Blood 开源项目',
+      cmdSubmitSub: '站内直接提交，实时校验，审核通过后自动上线',
+      submitModalTitle: '提交 Blood 开源项目',
+      submitModalSub: '无需跳转 GitHub · 自动验真与分类 · 审核通过即上线',
+      submitRepoLbl: 'GitHub 仓库地址',
+      submitRepoHint: '分类、简介与星标由后台自动从 GitHub 识别，无需手动填写。',
+      submitCancel: '取消',
+      submitSend: '提交审核',
+      submitSending: '校验并提交中…',
+      submitErrUrl: '请输入有效的公开 GitHub 仓库地址（如 https://github.com/owner/repo）',
+      submitErrNet: '网络请求失败，请稍后重试。',
+      submitOkLive: (fn, stars, cat, num) => `已提交 ${fn}（★ ${stars} · 自动归类：${cat}）进入审核队列${num ? `（#${num}）` : ''}，审核通过后自动展示！`,
+      submitOkDry: (fn, stars, cat) => `本地试运行校验通过：${fn}（★ ${stars} · 自动归类：${cat}）已通过 Blood 验真与去重检查（预览模式未建远端 Issue）。`,
       sortStars: '推荐（官方优先 + Star）',
       sortPushed: '最近活跃',
       sortName: '名称 A–Z',
@@ -106,7 +120,7 @@
       searchPlaceholder: 'Search apps, owners, platforms or capabilities (DOOM, Metal, Wasm, MCP, Grafana…)',
       heroTitleHtml: 'Open-Source Gems Built in <em>Blood</em>',
       heroLeadHtml: (total, count) =>
-        `Over <strong>${total}</strong> public repositories since late 2026. From a 34 KB WASM DOOM port to a zero-Chromium browser, 1.2 MB remote desktop, and 11 MB Grafana — <strong>${count} verified repos</strong>, synced every 2 hours from X & GitHub.`,
+        `Over <strong>${total}</strong> public repositories since late 2026. From a 34 KB WASM DOOM port to a zero-Chromium browser, 1.2 MB remote desktop, and 11 MB Grafana — <strong>${count} verified repos</strong>, auto-synced every 2 hours.`,
       snapshotLabel: (d) => `GITHUB × X DIRECTORY · ${d} SNAPSHOT`,
       kpiCurated: 'Curated Apps',
       kpiStars: 'Curated Stars',
@@ -121,6 +135,20 @@
       legendWarm: 'Recent',
       legendCool: 'Stable',
       dirTitle: 'Full App Directory',
+      submitApp: 'Submit App',
+      cmdSubmitTitle: 'Submit your Blood open-source app',
+      cmdSubmitSub: 'Submit right here — instant verification, auto-published on approval',
+      submitModalTitle: 'Submit a Blood App',
+      submitModalSub: 'No GitHub login needed · Auto-verified & categorized · Published on approval',
+      submitRepoLbl: 'GitHub Repository URL',
+      submitRepoHint: 'Category, description, and stars are detected automatically from GitHub.',
+      submitCancel: 'Cancel',
+      submitSend: 'Submit for Review',
+      submitSending: 'Verifying & Submitting…',
+      submitErrUrl: 'Please enter a valid public GitHub repository URL (e.g. https://github.com/owner/repo).',
+      submitErrNet: 'Network error. Please try again in a moment.',
+      submitOkLive: (fn, stars, cat, num) => `Submitted ${fn} (★ ${stars} · ${cat}) to the review queue${num ? ` (#${num})` : ''}. It will appear automatically once approved!`,
+      submitOkDry: (fn, stars, cat) => `Local dry-run verified: ${fn} (★ ${stars} · ${cat}) passed Blood verification & dedupe checks (preview mode — no remote Issue created).`,
       sortStars: 'Featured (Official + Stars)',
       sortPushed: 'Recently Updated',
       sortName: 'Name A–Z',
@@ -437,6 +465,19 @@
   const elCmdInput = document.getElementById('cmd-input');
   const elCmdResults = document.getElementById('cmd-results');
 
+  // In-page submit modal refs
+  const elSubmitBtn = document.getElementById('submit-app-btn');
+  const elSubmitBackdrop = document.getElementById('submit-backdrop');
+  const elSubmitDialog = document.getElementById('submit-dialog');
+  const elSubmitClose = document.getElementById('submit-close');
+  const elSubmitCancel = document.getElementById('submit-cancel');
+  const elSubmitForm = document.getElementById('submit-form');
+  const elSubmitRepo = document.getElementById('submit-repo-url');
+  const elSubmitHp = document.getElementById('submit-honeypot');
+  const elSubmitFeedback = document.getElementById('submit-feedback');
+  const elSubmitGo = document.getElementById('submit-submit');
+  const elSubmitGoLbl = document.getElementById('submit-submit-label');
+
   // Drawer refs
   const elBackdrop = document.getElementById('drawer-backdrop');
   const elDrawer = document.getElementById('detail-drawer');
@@ -474,7 +515,7 @@
     document.documentElement.setAttribute('data-lang', currentLang);
     document.documentElement.lang = currentLang === 'en' ? 'en' : 'zh-CN';
     document.title = tr.docTitle;
-    if (elLangToggle) elLangToggle.textContent = currentLang === 'en' ? '中' : 'EN';
+    if (elLangToggle) elLangToggle.textContent = currentLang === 'en' ? 'ZH' : 'EN';
 
     document.querySelectorAll('[data-i18n]').forEach((el) => {
       const key = el.getAttribute('data-i18n');
@@ -840,6 +881,7 @@
     const q = (rawQuery || '').trim().toLowerCase();
     const matched = (q ? PROJECTS.filter((p) => p._search.includes(q)) : PROJECTS).slice(0, 12);
     const quickActions = !q ? [
+      `<button type="button" class="cmd-item" data-cmd-submit="open"><span class="cmd-item-main"><span class="cmd-item-title">${esc(tr.cmdSubmitTitle)}</span><span class="cmd-item-sub">${esc(tr.cmdSubmitSub)}</span></span><span class="cmd-item-meta">SUBMIT</span></button>`,
       `<button type="button" class="cmd-item" data-cmd-lang="toggle"><span class="cmd-item-main"><span class="cmd-item-title">${esc(tr.langSwitchTitle)}</span><span class="cmd-item-sub">${esc(tr.langSwitchSub)}</span></span><span class="cmd-item-meta">LANG</span></button>`,
       ...tr.themeActions.map((t) => `<button type="button" class="cmd-item" data-cmd-theme="${t.id}"><span class="cmd-item-main"><span class="cmd-item-title">${esc(t.title)}</span><span class="cmd-item-sub">${esc(t.sub)}</span></span><span class="cmd-item-meta">THEME</span></button>`),
     ].join('') : '';
@@ -859,6 +901,7 @@
 
   function openCommandPalette() {
     if (!elDrawer.hidden) closeDrawer();
+    if (elSubmitDialog && !elSubmitDialog.hidden) closeSubmitModal(false);
     lastFocusedEl = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     elCmdInput.value = '';
     renderCommandResults('');
@@ -873,6 +916,48 @@
     elCmdBackdrop.hidden = true;
     elCmdDialog.hidden = true;
     document.body.style.overflow = '';
+    if (restoreFocus && lastFocusedEl && lastFocusedEl.isConnected) {
+      lastFocusedEl.focus({ preventScroll: true });
+      lastFocusedEl = null;
+    }
+  }
+
+  function setSubmitFeedback(kind, msg) {
+    if (!elSubmitFeedback) return;
+    if (!msg) {
+      elSubmitFeedback.hidden = true;
+      elSubmitFeedback.textContent = '';
+      elSubmitFeedback.className = 'submit-feedback';
+      return;
+    }
+    elSubmitFeedback.className = `submit-feedback is-${kind}`;
+    elSubmitFeedback.textContent = msg;
+    elSubmitFeedback.hidden = false;
+  }
+
+  function openSubmitModal() {
+    if (!elSubmitDialog) return;
+    const fromOverlay = !elCmdDialog.hidden || !elDrawer.hidden;
+    if (!elDrawer.hidden) closeDrawer();
+    closeCommandPalette(false);
+    if (!fromOverlay) {
+      lastFocusedEl = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    }
+    setSubmitFeedback('', '');
+    if (elSubmitRepo) elSubmitRepo.removeAttribute('aria-invalid');
+    elSubmitBackdrop.hidden = false;
+    elSubmitDialog.hidden = false;
+    document.body.style.overflow = 'hidden';
+    if (islandWrap) islandWrap.classList.add('is-hidden');
+    if (elSubmitRepo) elSubmitRepo.focus();
+  }
+
+  function closeSubmitModal(restoreFocus = true) {
+    if (!elSubmitDialog || elSubmitDialog.hidden) return;
+    elSubmitBackdrop.hidden = true;
+    elSubmitDialog.hidden = true;
+    document.body.style.overflow = '';
+    if (typeof syncNavVisibility === 'function') syncNavVisibility();
     if (restoreFocus && lastFocusedEl && lastFocusedEl.isConnected) {
       lastFocusedEl.focus({ preventScroll: true });
       lastFocusedEl = null;
@@ -918,7 +1003,7 @@
   if (islandWrap && directorySection) {
     let ticking = false;
     syncNavVisibility = () => {
-      if (state.activeProject || !elCmdDialog.hidden) {
+      if (state.activeProject || !elCmdDialog.hidden || (elSubmitDialog && !elSubmitDialog.hidden)) {
         islandWrap.classList.add('is-hidden');
         if (elBackTop) elBackTop.classList.remove('is-visible');
         ticking = false;
@@ -1072,6 +1157,10 @@
   elCmdBackdrop.addEventListener('click', () => closeCommandPalette(true));
   elCmdInput.addEventListener('input', (e) => renderCommandResults(e.target.value));
   elCmdResults.addEventListener('click', (e) => {
+    if (e.target.closest('[data-cmd-submit]')) {
+      openSubmitModal();
+      return;
+    }
     if (e.target.closest('[data-cmd-lang]')) {
       setLanguage(currentLang === 'en' ? 'zh' : 'en');
       closeCommandPalette(true);
@@ -1096,6 +1185,67 @@
   elDrawerClose.addEventListener('click', closeDrawer);
   elBackdrop.addEventListener('click', closeDrawer);
 
+  if (elSubmitBtn) elSubmitBtn.addEventListener('click', openSubmitModal);
+  if (elSubmitClose) elSubmitClose.addEventListener('click', () => closeSubmitModal(true));
+  if (elSubmitCancel) elSubmitCancel.addEventListener('click', () => closeSubmitModal(true));
+  if (elSubmitBackdrop) elSubmitBackdrop.addEventListener('click', () => closeSubmitModal(true));
+
+  if (elSubmitForm) {
+    let submitting = false;
+    elSubmitForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (submitting) return;
+      const tr = T();
+      const repoUrl = (elSubmitRepo.value || '').trim();
+      if (!repoUrl) {
+        setSubmitFeedback('error', tr.submitErrUrl);
+        elSubmitRepo.setAttribute('aria-invalid', 'true');
+        elSubmitRepo.focus();
+        return;
+      }
+      elSubmitRepo.removeAttribute('aria-invalid');
+      submitting = true;
+      elSubmitForm.setAttribute('aria-busy', 'true');
+      elSubmitGo.disabled = true;
+      elSubmitGoLbl.textContent = tr.submitSending;
+      setSubmitFeedback('', '');
+
+      try {
+        const resp = await fetch('/api/submit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            repoUrl,
+            hp_fax_code: (elSubmitHp && elSubmitHp.value) || '',
+          }),
+        });
+        const data = await resp.json().catch(() => ({}));
+        if (!resp.ok || !data.ok) {
+          setSubmitFeedback('error', data.message || tr.submitErrNet);
+          elSubmitRepo.setAttribute('aria-invalid', 'true');
+          elSubmitRepo.focus();
+          return;
+        }
+        const info = data.repo || {};
+        const fn = info.fullName || repoUrl;
+        const stars = fmtNum(info.stars || 0);
+        const cat = catLabel(info.category || 'devtools');
+        setSubmitFeedback(
+          'success',
+          data.dryRun ? tr.submitOkDry(fn, stars, cat) : tr.submitOkLive(fn, stars, cat, data.issueNumber)
+        );
+        elSubmitRepo.value = '';
+      } catch {
+        setSubmitFeedback('error', tr.submitErrNet);
+      } finally {
+        submitting = false;
+        elSubmitForm.removeAttribute('aria-busy');
+        elSubmitGo.disabled = false;
+        elSubmitGoLbl.textContent = T().submitSend;
+      }
+    });
+  }
+
   elCopyClone.addEventListener('click', async () => {
     const tr = T();
     clearTimeout(copyTimer);
@@ -1109,6 +1259,11 @@
   });
 
   document.addEventListener('keydown', (e) => {
+    if (elSubmitDialog && !elSubmitDialog.hidden) {
+      if (e.key === 'Escape') { closeSubmitModal(true); return; }
+      trapFocus(elSubmitDialog, e);
+      return;
+    }
     if (!elCmdDialog.hidden) {
       if (e.key === 'Escape') { closeCommandPalette(true); return; }
       trapFocus(elCmdDialog, e);
