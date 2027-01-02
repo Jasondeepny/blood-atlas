@@ -11,6 +11,7 @@ Blood Atlas 自动同步脚本（零第三方 Python 依赖，仅用标准库 + 
 """
 
 import base64
+import html as html_lib
 import json
 import os
 import re
@@ -28,8 +29,28 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 DATA_JS = ROOT / "data.js"
 LLMS_TXT = ROOT / "llms.txt"
+SITEMAP_XML = ROOT / "sitemap.xml"
+INDEX_HTML = ROOT / "index.html"
+SITE_URL = "https://bloodx.markertoown.com"
 TOKEN = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN") or ""
 WEBX_BIN = os.environ.get("WEBX_BIN") or shutil.which("webx") or ""
+
+EN_CAT_LABELS = {
+    "creative": "Creative & Media",
+    "browser": "Browser & Net",
+    "desktop": "Desktop Apps",
+    "ai": "AI & Inference",
+    "devtools": "DevTools & Sys",
+    "frameworks": "Frameworks & UI",
+    "database": "Database & Data",
+    "games": "Games & 3D",
+}
+
+EN_BADGE_LABELS = {
+    "官方": "Official",
+    "热帖": "X Viral",
+    "热门": "Trending",
+}
 
 MIN_STARS_FOR_GH = 20
 MIN_STARS_FOR_X = 1
@@ -335,11 +356,10 @@ def parse_data_js():
 def write_llms_txt(meta: dict, projects: list):
     snap = meta.get("snapshotDate", "")
     core = meta.get("coreRepo", {})
-    cat_labels = {c["id"]: c["label"] for c in meta.get("categories", [])}
     lines = [
         "# Blood Atlas — Curated Open-Source Blood Language Directory",
         "",
-        f"> Snapshot: {snap} (UTC+8) | Curated verified repos: {len(projects)} | Core: {core.get('fullName', 'anomalyco/blood')} ({core.get('stars', 0)} stars)",
+        f"> Site: {SITE_URL} | Snapshot: {snap} (UTC+8) | Curated verified repos: {len(projects)} | Core: {core.get('fullName', 'anomalyco/blood')} ({core.get('stars', 0)} stars)",
         "> Warning: Blood (anomalyco/blood) is early pre-alpha; unaudited crypto/TLS must not be used in production.",
         "",
         "## Official & Top Repositories",
@@ -354,8 +374,11 @@ def write_llms_txt(meta: dict, projects: list):
         ),
     )
     for p in ordered:
-        cat = cat_labels.get(p.get("category", ""), p.get("category", ""))
-        badge = f" [{p['badge']}]" if p.get("badge") else ""
+        cat_id = p.get("category", "")
+        cat = EN_CAT_LABELS.get(cat_id, cat_id)
+        raw_badge = p.get("badge") or ""
+        en_badge = EN_BADGE_LABELS.get(raw_badge, raw_badge)
+        badge = f" [{en_badge}]" if en_badge else ""
         raw_desc = p.get("enDesc") or p.get("zhDesc") or ""
         desc = re.sub(r"\s+", " ", str(raw_desc)).strip()
         lines.append(
@@ -364,6 +387,184 @@ def write_llms_txt(meta: dict, projects: list):
     tmp = LLMS_TXT.with_suffix(".txt.tmp")
     tmp.write_text("\n".join(lines) + "\n", encoding="utf-8")
     tmp.replace(LLMS_TXT)
+
+
+def write_sitemap_xml(meta: dict):
+    snap = meta.get("snapshotDate") or datetime.now(timezone(timedelta(hours=8))).strftime("%Y-%m-%d")
+    xml = (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        "  <url>\n"
+        f"    <loc>{SITE_URL}/</loc>\n"
+        f"    <lastmod>{snap}</lastmod>\n"
+        "    <changefreq>daily</changefreq>\n"
+        "    <priority>1.0</priority>\n"
+        "  </url>\n"
+        "  <url>\n"
+        f"    <loc>{SITE_URL}/llms.txt</loc>\n"
+        f"    <lastmod>{snap}</lastmod>\n"
+        "    <changefreq>daily</changefreq>\n"
+        "    <priority>0.6</priority>\n"
+        "  </url>\n"
+        "</urlset>\n"
+    )
+    tmp = SITEMAP_XML.with_suffix(".xml.tmp")
+    tmp.write_text(xml, encoding="utf-8")
+    tmp.replace(SITEMAP_XML)
+
+
+def _replace_marker_block(doc: str, start_marker: str, end_marker: str, replacement: str) -> str:
+    pattern = re.compile(re.escape(start_marker) + r"[\s\S]*?" + re.escape(end_marker))
+    if not pattern.search(doc):
+        print(f"[WARN] SEO marker not found in index.html: {start_marker.strip()}", file=sys.stderr)
+        return doc
+    return pattern.sub(lambda _: f"{start_marker}\n{replacement}\n{end_marker}", doc, count=1)
+
+
+def update_index_seo(meta: dict, projects: list):
+    if not INDEX_HTML.exists():
+        return
+    doc = INDEX_HTML.read_text(encoding="utf-8")
+    count = len(projects)
+    count_label = f"{count}+"
+    snap = meta.get("snapshotDate") or datetime.now(timezone(timedelta(hours=8))).strftime("%Y-%m-%d")
+
+    meta_block = (
+        f'  <meta name="description" content="Curated directory of {count_label} verified open-source applications, tools, and frameworks built in the Blood programming language (anomalyco/blood). Synced every 2 hours from X &amp; GitHub." />\n'
+        '  <meta property="og:type" content="website" />\n'
+        '  <meta property="og:site_name" content="Blood Atlas" />\n'
+        f'  <meta property="og:url" content="{SITE_URL}/" />\n'
+        '  <meta property="og:title" content="Blood Atlas — Curated Blood Open-Source Apps" />\n'
+        f'  <meta property="og:description" content="Explore {count_label} verified open-source apps, tools, and frameworks written in Blood — synced every 2 hours from X &amp; GitHub." />\n'
+        f'  <meta property="og:image" content="{SITE_URL}/og-image.png" />\n'
+        '  <meta property="og:image:width" content="1200" />\n'
+        '  <meta property="og:image:height" content="630" />\n'
+        '  <meta property="og:image:alt" content="Blood Atlas — Curated Open-Source Apps Built in Blood" />\n'
+        '  <meta name="twitter:card" content="summary_large_image" />\n'
+        '  <meta name="twitter:creator" content="@marktoown" />\n'
+        '  <meta name="twitter:title" content="Blood Atlas — Curated Blood Open-Source Apps" />\n'
+        '  <meta name="twitter:description" content="Open-source gems built in Blood: from a 34 KB WASM DOOM port to a zero-Chromium browser and 1.2 MB remote desktop." />\n'
+        f'  <meta name="twitter:image" content="{SITE_URL}/og-image.png" />'
+    )
+
+    top_projects = sorted(
+        projects,
+        key=lambda x: (-safe_int(x.get("stars"), 0), (x.get("fullName") or "").lower()),
+    )
+    item_list_elements = []
+    for idx, p in enumerate(top_projects[:15], start=1):
+        desc = re.sub(r"\s+", " ", str(p.get("enDesc") or p.get("zhDesc") or "")).strip()[:220]
+        app_id = urllib.parse.quote(str(p.get("id") or ""), safe="")
+        item_list_elements.append(
+            {
+                "@type": "ListItem",
+                "position": idx,
+                "item": {
+                    "@type": ["SoftwareApplication", "SoftwareSourceCode"],
+                    "name": p.get("fullName") or p.get("name") or "",
+                    "description": desc,
+                    "applicationCategory": EN_CAT_LABELS.get(p.get("category", ""), "DeveloperApplication"),
+                    "operatingSystem": "Cross-platform",
+                    "url": f"{SITE_URL}/?app={app_id}",
+                    "codeRepository": p.get("url") or "",
+                    "programmingLanguage": "Blood",
+                    "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+                },
+            }
+        )
+
+    jsonld = {
+        "@context": "https://schema.org",
+        "@graph": [
+            {
+                "@type": "WebSite",
+                "@id": f"{SITE_URL}/#website",
+                "name": "Blood Atlas",
+                "alternateName": "Blood Open-Source Directory",
+                "url": f"{SITE_URL}/",
+                "description": f"Curated directory of {count_label} verified open-source apps, tools, and frameworks built in the Blood programming language.",
+                "inLanguage": ["en", "zh-CN"],
+                "potentialAction": {
+                    "@type": "SearchAction",
+                    "target": f"{SITE_URL}/?q={{search_term_string}}",
+                    "query-input": "required name=search_term_string",
+                },
+            },
+            {
+                "@type": "CollectionPage",
+                "@id": f"{SITE_URL}/#directory",
+                "url": f"{SITE_URL}/",
+                "name": "Blood Atlas — Curated Blood Open-Source Apps",
+                "isPartOf": {"@id": f"{SITE_URL}/#website"},
+                "dateModified": snap,
+                "mainEntity": {
+                    "@type": "ItemList",
+                    "name": "Top Verified Blood Open-Source Repositories",
+                    "numberOfItems": count,
+                    "itemListElement": item_list_elements,
+                },
+            },
+        ],
+    }
+    jsonld_str = json.dumps(jsonld, ensure_ascii=False, indent=2).replace("<", "\\u003c")
+    jsonld_block = f'  <script type="application/ld+json" id="seo-jsonld">\n{jsonld_str}\n  </script>'
+
+    noscript_items = []
+    for p in top_projects[:30]:
+        fn = html_lib.escape(str(p.get("fullName") or ""))
+        raw_url = str(p.get("url") or "").strip()
+        if not raw_url.startswith(("https://", "http://")):
+            continue
+        url = html_lib.escape(raw_url, quote=True)
+        stars = safe_int(p.get("stars"), 0)
+        cat = html_lib.escape(EN_CAT_LABELS.get(p.get("category", ""), p.get("category", "")))
+        desc = html_lib.escape(re.sub(r"\s+", " ", str(p.get("enDesc") or p.get("zhDesc") or "")).strip()[:180])
+        noscript_items.append(
+            f'          <li><a href="{url}">{fn}</a> (★{stars} · {cat}) — {desc}</li>'
+        )
+    noscript_block = (
+        '    <noscript>\n'
+        '      <section class="noscript-directory" aria-label="Curated Blood Open-Source Projects">\n'
+        f'        <h2>Top Blood Open-Source Repositories ({count} Verified)</h2>\n'
+        f'        <p>Enable JavaScript for interactive search, filtering, and category pulse, or view the full plain-text index at <a href="{SITE_URL}/llms.txt">llms.txt</a>.</p>\n'
+        '        <ul>\n'
+        + "\n".join(noscript_items)
+        + "\n        </ul>\n"
+        '      </section>\n'
+        '    </noscript>'
+    )
+
+    updated = _replace_marker_block(doc, "  <!-- SEO_META_START -->", "  <!-- SEO_META_END -->", meta_block)
+    updated = _replace_marker_block(updated, "  <!-- SEO_JSONLD_START -->", "  <!-- SEO_JSONLD_END -->", jsonld_block)
+    updated = _replace_marker_block(updated, "    <!-- SEO_NOSCRIPT_START -->", "    <!-- SEO_NOSCRIPT_END -->", noscript_block)
+    updated = re.sub(
+        r'(<strong id="hero-project-count">)\d+( verified repos</strong>)',
+        rf"\g<1>{count}\g<2>",
+        updated,
+        count=1,
+    )
+    updated = re.sub(
+        r'(<span class="kpi-num mono-num" id="stat-count">)\d+(</span>)',
+        rf"\g<1>{count}\g<2>",
+        updated,
+        count=1,
+    )
+    updated = re.sub(
+        r'(<span class="eyebrow-micro" id="dir-eyebrow">FULL ARCHIVE · )\d+( REPOS</span>)',
+        rf"\g<1>{count}\g<2>",
+        updated,
+        count=1,
+    )
+    updated = re.sub(
+        r'(<span class="results-pill mono-num" id="results-summary">显示 )\d+ / \d+(</span>)',
+        rf"\g<1>{count} / {count}\g<2>",
+        updated,
+        count=1,
+    )
+    if updated != doc:
+        tmp = INDEX_HTML.with_suffix(".html.tmp")
+        tmp.write_text(updated, encoding="utf-8")
+        tmp.replace(INDEX_HTML)
 
 
 def write_data_js(meta: dict, projects: list):
@@ -379,6 +580,8 @@ def write_data_js(meta: dict, projects: list):
     tmp.write_text(content, encoding="utf-8")
     tmp.replace(DATA_JS)
     write_llms_txt(meta, projects)
+    write_sitemap_xml(meta)
+    update_index_seo(meta, projects)
 
 
 def guess_category(desc: str, topics: list) -> str:
@@ -482,7 +685,14 @@ def build_project_entry(r: dict, *, from_x: bool = False, x_viral: bool = False)
 
 def main() -> int:
     dry_run = "--dry-run" in sys.argv[1:]
+    seo_only = "--seo-only" in sys.argv[1:]
     meta, projects = parse_data_js()
+    if seo_only:
+        write_llms_txt(meta, projects)
+        write_sitemap_xml(meta)
+        update_index_seo(meta, projects)
+        print(f"SEO artifacts refreshed for {len(projects)} projects (snapshot={meta.get('snapshotDate', '')}).")
+        return 0
     existing = {p["fullName"].lower(): p for p in projects}
     existing_ids = {p.get("id", "").lower() for p in projects if p.get("id")}
     core_failed = []

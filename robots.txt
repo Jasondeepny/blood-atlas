@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+
+Sitemap: https://bloodx.markertoown.com/sitemap.xml
+# AI / LLM directory index: https://bloodx.markertoown.com/llms.txt

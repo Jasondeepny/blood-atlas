@@ -54,6 +54,7 @@
       footerNote: 'Blood 目前处于 early pre-alpha，请勿将未审计加密/TLS 用于生产环境。',
       drawerUpdated: '最近提交',
       drawerCloneLbl: '快速克隆',
+      drawerBadgeLbl: 'README 徽章',
       copyBtn: '复制',
       copiedBtn: '已复制',
       copyFailBtn: '请手动复制',
@@ -159,6 +160,7 @@
       footerNote: 'Blood is early pre-alpha. Do not use unaudited cryptography or TLS in production.',
       drawerUpdated: 'Last Push',
       drawerCloneLbl: 'Quick Clone',
+      drawerBadgeLbl: 'README Badge',
       copyBtn: 'Copy',
       copiedBtn: 'Copied',
       copyFailBtn: 'Copy manually',
@@ -495,6 +497,8 @@
   const elDrawerTopics = document.getElementById('drawer-topics');
   const elDrawerClone = document.getElementById('drawer-clone');
   const elCopyClone = document.getElementById('copy-clone');
+  const elDrawerBadgeMd = document.getElementById('drawer-badge-md');
+  const elCopyBadge = document.getElementById('copy-badge');
   const elDrawerGithub = document.getElementById('drawer-github');
   const elDrawerHomepage = document.getElementById('drawer-homepage');
 
@@ -504,6 +508,7 @@
   let suppressNavHideUntil = 0;
   let lastFocusedEl = null;
   let copyTimer = 0;
+  let badgeCopyTimer = 0;
 
   const totalStars = PROJECTS.reduce((acc, p) => acc + p.stars, 0);
   const activeCount = PROJECTS.filter((p) => p._actTier === 'hot').length;
@@ -811,6 +816,13 @@
     elDrawerClone.textContent = `git clone https://github.com/${p.fullName}.git`;
     clearTimeout(copyTimer);
     elCopyClone.textContent = tr.copyBtn;
+
+    if (elDrawerBadgeMd && elCopyBadge) {
+      const appUrl = `https://bloodx.markertoown.com/?app=${encodeURIComponent(p.id)}`;
+      elDrawerBadgeMd.textContent = `[![Featured on Blood Atlas](https://bloodx.markertoown.com/badge.svg)](${appUrl})`;
+      clearTimeout(badgeCopyTimer);
+      elCopyBadge.textContent = tr.copyBtn;
+    }
 
     const validRepoUrl = safeHttpUrl(p.url);
     if (validRepoUrl) {
@@ -1258,6 +1270,20 @@
     copyTimer = setTimeout(() => { elCopyClone.textContent = T().copyBtn; }, 1600);
   });
 
+  if (elCopyBadge && elDrawerBadgeMd) {
+    elCopyBadge.addEventListener('click', async () => {
+      const tr = T();
+      clearTimeout(badgeCopyTimer);
+      try {
+        await navigator.clipboard.writeText(elDrawerBadgeMd.textContent);
+        elCopyBadge.textContent = tr.copiedBtn;
+      } catch {
+        elCopyBadge.textContent = tr.copyFailBtn;
+      }
+      badgeCopyTimer = setTimeout(() => { elCopyBadge.textContent = T().copyBtn; }, 1600);
+    });
+  }
+
   document.addEventListener('keydown', (e) => {
     if (elSubmitDialog && !elSubmitDialog.hidden) {
       if (e.key === 'Escape') { closeSubmitModal(true); return; }
@@ -1283,6 +1309,15 @@
     }
   });
 
+  // Apply URL deep-link params (?q=... for SearchAction, ?app=<id> for badge links)
+  const urlParams = new URLSearchParams(location.search);
+  const initialQuery = (urlParams.get('q') || '').trim();
+  const initialApp = (urlParams.get('app') || '').trim();
+  if (initialQuery) {
+    state.query = initialQuery;
+    elSearchInput.value = initialQuery;
+  }
+
   // Initial render
   applyStaticCopy();
   renderShowcaseRail();
@@ -1290,4 +1325,10 @@
   renderCategories();
   renderCatalog();
   initReveal();
+
+  if (initialApp && PROJECTS.some((p) => p.id === initialApp)) {
+    openDrawer(initialApp);
+  } else if (initialQuery && directorySection) {
+    directorySection.scrollIntoView({ behavior: 'auto', block: 'start' });
+  }
 })();

@@ -2,7 +2,7 @@
 """
 Blood Atlas 社区提交审核脚本（零第三方依赖，复用 scripts/sync_blood.py 核心校验与落盘逻辑）：
 - --mode precheck: 解析 GitHub Issue Form 中的仓库地址，自动验证并自动识别分类，输出 Markdown 预检报告；
-- --mode approve : 管理员打上 `approved` 标签后再次强校验并写入 data.js & llms.txt（支持通过 `cat:<id>` 标签覆盖自动分类，支持 --dry-run 本地试运行）。
+- --mode approve : 管理员打上 `approved` 标签后再次强校验并写入 data.js、llms.txt、sitemap.xml 与 index.html SEO 区块（支持通过 `cat:<id>` 标签覆盖自动分类，支持 --dry-run 本地试运行）。
 """
 
 import argparse
@@ -10,6 +10,7 @@ import json
 import os
 import re
 import sys
+import urllib.parse
 from pathlib import Path
 
 SCRIPT_DIR = Path(__file__).resolve().parent
@@ -274,11 +275,17 @@ def render_approve_comment(result: dict, *, dry_run: bool = False) -> str:
 
     e = result["entry"]
     mode_note = " *(dry-run — no files written)*" if dry_run else ""
+    app_url = f"https://bloodx.markertoown.com/?app={urllib.parse.quote(str(e['id']), safe='')}"
+    badge_md = f"[![Featured on Blood Atlas](https://bloodx.markertoown.com/badge.svg)]({app_url})"
     return (
         f"### ✅ Published to Blood Atlas!{mode_note}\n\n"
         f"- **Repository**: [{e['fullName']}]({e['url']}) (★ {e['stars']})\n"
         f"- **Category**: `{e['category']}`\n"
-        f"- **Live Directory**: https://bloodx.markertoown.com\n\n"
+        f"- **Live Listing**: {app_url}\n\n"
+        "**Show off your listing in your README:**\n\n"
+        "```markdown\n"
+        f"{badge_md}\n"
+        "```\n\n"
         "Thank you for contributing to the Blood ecosystem! 🩸\n"
     )
 
@@ -290,7 +297,7 @@ def main() -> int:
     parser.add_argument("--labels", default=os.environ.get("ISSUE_LABELS", ""), help="Comma-separated issue labels")
     parser.add_argument("--comment-out", help="Optional path to write Markdown comment")
     parser.add_argument("--json-out", help="Optional path to write JSON summary")
-    parser.add_argument("--dry-run", action="store_true", help="Validate & preview without modifying data.js or llms.txt")
+    parser.add_argument("--dry-run", action="store_true", help="Validate & preview without modifying data.js, llms.txt, sitemap.xml, or index.html")
     args = parser.parse_args()
 
     if args.issue_body_file:

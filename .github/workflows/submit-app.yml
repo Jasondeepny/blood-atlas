@@ -103,11 +103,11 @@ jobs:
           REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          if ! git diff --quiet data.js llms.txt; then
+          if ! git diff --quiet data.js llms.txt sitemap.xml index.html; then
             SLUG=$(python3 -c 'import json; print(json.load(open("/tmp/approve-summary.json")).get("slug",""))')
             git config user.name "Jasondeepny"
             git config user.email "37728137+Jasondeepny@users.noreply.github.com"
-            git add data.js llms.txt
+            git add data.js llms.txt sitemap.xml index.html
             git commit -m "feat(data): 审核收录社区提交项目 ${SLUG} (#${ISSUE_NUMBER})"
             git pull --rebase origin main
             git push origin main
