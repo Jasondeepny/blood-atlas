@@ -1480,6 +1480,110 @@ html[data-theme='obsidian'] .theme-thumb { transform: translateX(60px); }
 .drawer-actions { display: flex; flex-direction: column; gap: 10px; }
 .drawer-sub-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 
+/* Liquid-Glass Pagination Bar */
+.pagination-bar[hidden] {
+  display: none;
+}
+
+.pagination-bar {
+  margin-top: 26px;
+  padding: 10px 14px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  backdrop-filter: blur(20px) saturate(155%);
+  -webkit-backdrop-filter: blur(20px) saturate(155%);
+}
+
+.page-numbers {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.page-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.page-meta {
+  font-size: 0.74rem;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+.page-nav,
+.page-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface-tint);
+  color: var(--ink-2);
+  font-family: inherit;
+  font-size: 0.79rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s var(--ease-snap), border-color 0.2s var(--ease-snap), color 0.2s var(--ease-snap), transform 0.16s var(--ease-snap);
+}
+
+.page-nav {
+  padding: 0 13px;
+  white-space: nowrap;
+}
+
+.page-num {
+  min-width: 34px;
+  padding: 0 9px;
+}
+
+.page-nav:hover:not(:disabled),
+.page-num:hover:not(.active) {
+  color: var(--ink);
+  border-color: var(--line-strong);
+  background: var(--glass-solid);
+}
+
+.page-nav:focus-visible,
+.page-num:focus-visible {
+  outline: 2px solid var(--accent-ring);
+  outline-offset: 2px;
+}
+
+.page-nav:active:not(:disabled),
+.page-num:active:not(.active) {
+  transform: scale(0.95);
+}
+
+.page-num.active {
+  background: var(--btn-bg);
+  border-color: var(--btn-bg);
+  color: var(--btn-ink);
+  cursor: default;
+}
+
+.page-nav:disabled {
+  opacity: 0.36;
+  cursor: not-allowed;
+}
+
+.page-ellipsis {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  color: var(--ink-2);
+  font-size: 0.8rem;
+  user-select: none;
+}
+
 /* Footer */
 .footer {
   margin-top: 84px;
@@ -1573,6 +1677,8 @@ html[data-theme='obsidian'] .theme-thumb { transform: translateX(60px); }
   .category-strip::-webkit-scrollbar { display: none; }
   .cat-tab { flex-shrink: 0; }
   .control-right { width: 100%; justify-content: space-between; }
+  .pagination-bar { border-radius: 22px; flex-wrap: wrap; justify-content: center; padding: 12px; }
+  .page-numbers { order: -1; width: 100%; }
   .drawer-stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 

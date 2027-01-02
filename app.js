@@ -50,6 +50,13 @@
       detailsBtn: '详情 →',
       resultsFav: (n) => `收藏 · ${n} 项`,
       resultsAll: (shown, total) => `显示 ${shown} / ${total}`,
+      resultsPaged: (from, to, matched, total) =>
+        matched === total ? `第 ${from}–${to} 项 · 共 ${total} 项` : `第 ${from}–${to} 项 · 命中 ${matched} / ${total}`,
+      pagePrev: '上一页',
+      pageNext: '下一页',
+      pageAria: '分页导航',
+      pageGoto: (n) => `第 ${n} 页`,
+      pageMeta: (cur, total) => `${cur} / ${total} 页`,
       emptyFavTitle: '你还没有收藏任何项目',
       emptyFavDesc: '点击任意项目卡片右上角的书签图标，把喜欢的仓库收进这里。',
       emptySearchTitle: '当前筛选下没有匹配项目',
@@ -134,6 +141,13 @@
       detailsBtn: 'Details →',
       resultsFav: (n) => `Bookmarks · ${n}`,
       resultsAll: (shown, total) => `Showing ${shown} / ${total}`,
+      resultsPaged: (from, to, matched, total) =>
+        matched === total ? `Showing ${from}–${to} of ${total}` : `${from}–${to} of ${matched} (${total} total)`,
+      pagePrev: 'Prev',
+      pageNext: 'Next',
+      pageAria: 'Pagination',
+      pageGoto: (n) => `Page ${n}`,
+      pageMeta: (cur, total) => `Page ${cur} / ${total}`,
       emptyFavTitle: 'No bookmarks yet',
       emptyFavDesc: 'Tap the bookmark icon on any project card to save it here.',
       emptySearchTitle: 'No matching projects',
@@ -364,11 +378,14 @@
     },
   ];
 
+  const PAGE_SIZE = 24;
+
   const state = {
     category: 'all',
     query: '',
     sort: 'stars',
     view: 'grid',
+    page: 1,
     activeProject: null,
   };
 
@@ -403,6 +420,7 @@
   const elSearchInput = document.getElementById('search-input');
   const elSortSelect = document.getElementById('sort-select');
   const elCatalog = document.getElementById('catalog');
+  const elPagination = document.getElementById('pagination');
   const elResultsSummary = document.getElementById('results-summary');
   const elResetBtn = document.getElementById('reset-filters');
   const elEmpty = document.getElementById('empty-state');
@@ -589,17 +607,67 @@
     return arr.join('');
   }
 
+  function getPageRange(current, total) {
+    if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
+    const pages = [1];
+    let start = Math.max(2, current - 1);
+    let end = Math.min(total - 1, current + 1);
+    if (current <= 3) { start = 2; end = 5; }
+    else if (current >= total - 2) { start = total - 4; end = total - 1; }
+    if (start > 2) pages.push('…');
+    for (let i = start; i <= end; i += 1) pages.push(i);
+    if (end < total - 1) pages.push('…');
+    pages.push(total);
+    return pages;
+  }
+
+  function renderPagination(totalItems) {
+    if (!elPagination) return;
+    const totalPages = Math.ceil(totalItems / PAGE_SIZE);
+    if (totalPages <= 1) {
+      elPagination.hidden = true;
+      elPagination.innerHTML = '';
+      return;
+    }
+    const tr = T();
+    const cur = state.page;
+    elPagination.hidden = false;
+    elPagination.setAttribute('aria-label', tr.pageAria);
+
+    const numsHtml = getPageRange(cur, totalPages).map((item) => {
+      if (item === '…') return '<span class="page-ellipsis" aria-hidden="true">…</span>';
+      const active = item === cur;
+      return `<button type="button" class="page-num mono-num${active ? ' active' : ''}" data-page="${item}" aria-label="${esc(tr.pageGoto(item))}"${active ? ' aria-current="page"' : ''}>${item}</button>`;
+    }).join('');
+
+    elPagination.innerHTML = `
+      <button type="button" class="page-nav" data-page="${cur - 1}" ${cur <= 1 ? 'disabled' : ''}>
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
+        <span>${esc(tr.pagePrev)}</span>
+      </button>
+      <div class="page-numbers">${numsHtml}</div>
+      <div class="page-right">
+        <span class="page-meta mono-num hide-sm">${esc(tr.pageMeta(cur, totalPages))}</span>
+        <button type="button" class="page-nav" data-page="${cur + 1}" ${cur >= totalPages ? 'disabled' : ''}>
+          <span>${esc(tr.pageNext)}</span>
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </button>
+      </div>
+    `;
+  }
+
   function renderCatalog() {
     const tr = T();
     const list = getFiltered();
 
     const hasFilter = state.category !== 'all' || state.query.trim() !== '';
     elResetBtn.hidden = !hasFilter;
-    elResultsSummary.textContent = tr.resultsAll(list.length, PROJECTS.length);
 
     elCatalog.classList.toggle('is-list', state.view === 'list');
     if (list.length === 0) {
       elCatalog.innerHTML = '';
+      elResultsSummary.textContent = tr.resultsAll(0, PROJECTS.length);
+      renderPagination(0);
       elEmptyTitle.textContent = tr.emptySearchTitle;
       elEmptyDesc.textContent = tr.emptySearchDesc;
       elEmpty.hidden = false;
@@ -607,7 +675,16 @@
     }
     elEmpty.hidden = true;
 
-    elCatalog.innerHTML = list.map((p) => {
+    const totalPages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
+    state.page = Math.min(Math.max(1, state.page), totalPages);
+    const startIdx = (state.page - 1) * PAGE_SIZE;
+    const pageItems = list.slice(startIdx, startIdx + PAGE_SIZE);
+
+    elResultsSummary.textContent = totalPages > 1
+      ? tr.resultsPaged(startIdx + 1, startIdx + pageItems.length, list.length, PROJECTS.length)
+      : tr.resultsAll(list.length, PROJECTS.length);
+
+    elCatalog.innerHTML = pageItems.map((p) => {
       const av = avatarUrl(p.avatar, 64);
       const title = projTitle(p);
       return `
@@ -637,6 +714,7 @@
         </article>
       `;
     }).join('');
+    renderPagination(list.length);
   }
 
   function trapFocus(container, e) {
@@ -804,6 +882,7 @@
   function resetAll() {
     state.category = 'all';
     state.query = '';
+    state.page = 1;
     elSearchInput.value = '';
     updateCategoryActive();
     renderCatalog();
@@ -911,15 +990,37 @@
     const btn = e.target.closest('[data-cat]');
     if (!btn) return;
     state.category = btn.dataset.cat;
+    state.page = 1;
     updateCategoryActive();
     renderCatalog();
   });
+
+  if (elPagination) {
+    elPagination.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-page]');
+      if (!btn || btn.disabled) return;
+      const next = Number(btn.dataset.page);
+      if (!Number.isFinite(next) || next === state.page) return;
+      const fromKeyboard = e.detail === 0;
+      state.page = next;
+      renderCatalog();
+      if (fromKeyboard) {
+        const curBtn = elPagination.querySelector(`.page-num[data-page="${state.page}"]`);
+        if (curBtn) curBtn.focus({ preventScroll: true });
+      }
+      if (directorySection) {
+        const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        directorySection.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+      }
+    });
+  }
 
   elPulseBars.addEventListener('click', (e) => {
     const row = e.target.closest('[data-jump-cat]');
     if (!row) return;
     state.category = row.dataset.jumpCat;
     state.query = '';
+    state.page = 1;
     elSearchInput.value = '';
     updateCategoryActive();
     renderCatalog();
@@ -933,6 +1034,7 @@
   elSearchInput.addEventListener('compositionend', (e) => {
     isComposing = false;
     state.query = e.target.value;
+    state.page = 1;
     renderCatalog();
   });
   elSearchInput.addEventListener('input', (e) => {
@@ -940,12 +1042,14 @@
     clearTimeout(searchTimer);
     searchTimer = setTimeout(() => {
       state.query = e.target.value;
+      state.page = 1;
       renderCatalog();
     }, 90);
   });
 
   elSortSelect.addEventListener('change', (e) => {
     state.sort = e.target.value;
+    state.page = 1;
     renderCatalog();
   });
 
